@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FocusMate — Shaxsiy O'qish Yordamchisi</title>
-  <meta name="description" content="Shaffof shisha effektli shaxsiy o'qish yordamchisi, suzuvchi Star Dragon kompanioni, Deep Focus rejimi va Gemini AI." />
+  <meta name="description" content="Shaffof shisha effektli shaxsiy o'qish yordamchisi, suzuvchi Star Dragon kompanioni, Task va Statistika rejimlari, Deep Focus va Gemini AI." />
   <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.2" />
+  <link rel="stylesheet" href="./styles.css?v=1.3" />
 </head>
 <body>
   <div class="app-stage" id="appStage">
@@ -26,17 +26,17 @@
       <div class="scene-soft-fade"></div>
     </div>
 
-    <!-- Top Floating Glass HUD (Option 1 Layout) -->
+    <!-- Top Floating Glass HUD -->
     <header class="hud-bar">
       <div class="hud-left">
-        <button type="button" class="hud-glass-pill hud-xp-pill" id="hudLevelBtn" title="Daraja va XP">
+        <button type="button" class="hud-glass-pill hud-xp-pill" id="hudLevelBtn" title="Statistika va Daraja">
           <span class="hud-star">★</span>
           <span id="hudLevelText">Lv.1</span>
           <span class="hud-sep">•</span>
           <span id="hudXpText">120 XP</span>
           <span class="hud-divider">|</span>
           <span>🔥</span>
-          <span id="hudStreakText">5 kun</span>
+          <span id="hudStreakText">5</span>
         </button>
 
         <button type="button" class="hud-glass-pill hud-timer-pill" id="hudTimerBtn" title="Deep Focus Rejimi">
@@ -45,23 +45,28 @@
         </button>
       </div>
 
-      <!-- Top-Right 4 High-Contrast Circular Glass Icon Buttons -->
+      <!-- Top-Right 5 High-Contrast Circular Glass Icon Buttons -->
       <div class="hud-actions">
-        <button type="button" class="circle-icon-btn" id="openTasksBtn" title="Vazifalar" aria-label="Vazifalar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>
+        <button type="button" class="circle-icon-btn" id="openTasksBtn" title="Task Rejimi" aria-label="Task Rejimi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>
           <span class="circle-badge" id="pendingTasksBadge" hidden>0</span>
         </button>
 
-        <button type="button" class="circle-icon-btn" id="openThemesBtn" title="Orqa fon va Kayfiyat" aria-label="Fonlar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button type="button" class="circle-icon-btn" id="openStatsBtn" title="Statistika Rejimi" aria-label="Statistika Rejimi">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="circle-badge stats-badge" id="hudPctBadge">0%</span>
+        </button>
+
+        <button type="button" class="circle-icon-btn" id="openThemesBtn" title="Orqa fon" aria-label="Fonlar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
 
         <button type="button" class="circle-icon-btn" id="toggleChatBtn" title="Chatni yig'ish / ochish" aria-label="Chatni yig'ish">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
 
         <button type="button" class="circle-icon-btn" id="openSettingsBtn" title="Sozlamalar va Gemini AI" aria-label="Sozlamalar">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
@@ -73,16 +78,16 @@
       <div class="companion-tag" id="companionTag">✨ Star Dragon • Tayyor</div>
     </div>
 
-    <!-- Option 1: Transparent Floating Chat Overlay (NO Heavy Opaque Box!) -->
+    <!-- Option 1: Transparent Floating Chat Overlay -->
     <section class="floating-chat-zone" id="floatingChatZone" aria-label="Suhbat">
       <div class="floating-messages" id="chatMessages" role="log" aria-live="polite"></div>
 
       <div class="quick-pills" id="quickPills">
+        <button type="button" class="q-pill" data-open-tasks="1">✅ Tasklar</button>
+        <button type="button" class="q-pill" data-open-stats="1">📊 Statistika</button>
         <button type="button" class="q-pill" data-prompt="Bugungi o'qish rejamni tuzib ber">✨ Rejam</button>
         <button type="button" class="q-pill" data-prompt="25 daqiqa fokus boshla">⚡ 25m Fokus</button>
-        <button type="button" class="q-pill" data-open-tasks="1">➕ Vazifa</button>
         <button type="button" class="q-pill" data-prompt="Dangasalik qilyapman, meni qattiqqo'l ogohlantir">🔥 Turg'iz</button>
-        <button type="button" class="q-pill" data-prompt="5 daqiqa tanaffus qilaylik">☕ Tanaffus</button>
       </div>
 
       <form class="floating-input-bar" id="chatForm">
@@ -96,18 +101,31 @@
       </form>
     </section>
 
-    <!-- DEDICATED DEEP FOCUS OVERLAY -->
+    <!-- DEDICATED DEEP FOCUS OVERLAY (Task-linked + Persistent Timer) -->
     <div class="focus-overlay" id="focusOverlay" hidden>
       <div class="focus-card">
         <div class="drawer-head">
           <div>
-            <h2>Deep Focus Rejimi</h2>
+            <h2 id="focusModeHeading">Deep Focus Rejimi</h2>
             <p class="muted-text" id="focusTaskSubtitle">Chalg'imasdan o'qish sessiyasi</p>
           </div>
           <button type="button" class="close-btn" id="closeFocusBtn" aria-label="Yopish">✕</button>
         </div>
 
-        <div class="focus-presets">
+        <!-- Live Task Progress Strip when running a specific task -->
+        <div class="focus-task-banner" id="focusTaskBanner" hidden>
+          <div class="focus-task-banner-top">
+            <span class="prio-chip" id="focusTaskPrioChip">Eng kerakli</span>
+            <span class="focus-task-pct-text" id="focusTaskPctText">0% bajarildi</span>
+          </div>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="focusTaskBarFill" style="width:0%"></div>
+          </div>
+          <p class="focus-rule-note">⏱ Vaqt to'liq tugagandagina vazifa 100% bo'ladi. Yarim yo'lda to'xtatsangiz, o'tgan vaqtga mos foiz saqlanadi.</p>
+        </div>
+
+        <!-- Presets shown only for Free Focus (not locked to a task) -->
+        <div class="focus-presets" id="focusPresetsRow">
           <button type="button" class="preset-pill active" data-mins="25">25m Classic</button>
           <button type="button" class="preset-pill" data-mins="50">50m Deep</button>
           <button type="button" class="preset-pill" data-mins="15">15m Sprint</button>
@@ -115,7 +133,7 @@
         </div>
 
         <div class="focus-ring-stage">
-          <svg width="216" height="216" viewBox="0 0 216 216" class="focus-svg">
+          <svg width="210" height="210" viewBox="0 0 216 216" class="focus-svg">
             <defs>
               <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#A78BFA"/>
@@ -142,40 +160,130 @@
         <div class="focus-controls">
           <button type="button" class="btn-primary-glow" id="focusStartBtn">▶ Boshlash</button>
           <button type="button" class="btn-glass" id="focusResetBtn">↺ Qayta</button>
-          <button type="button" class="btn-gold" id="focusFinishBtn">✓ Yakunlash (+40 XP)</button>
+          <button type="button" class="btn-glass" id="focusFreeModeBtn" hidden>⚡ Erkin taymer</button>
         </div>
       </div>
     </div>
 
-    <!-- TASKS & DAILY QUESTS DRAWER -->
+    <!-- TASK REJIMI DRAWER (3 Priority Tiers + Timer-Verified Progress) -->
     <div class="modal-backdrop" id="tasksDrawer" hidden>
-      <div class="drawer-card">
+      <div class="drawer-card drawer-tall">
         <div class="drawer-head">
           <div>
-            <h2>O'qish Vazifalari</h2>
-            <p class="muted-text" id="tasksSummaryText">Bugungi reja va kunlik XP topshiriqlar</p>
+            <h2>Task Rejimi</h2>
+            <p class="muted-text" id="tasksSummaryText">Vazifani bosib boshlang — vaqt tugasa 100% bo'ladi</p>
           </div>
-          <button type="button" class="close-btn" data-close="tasksDrawer">✕</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-glass btn-sm" id="jumpToStatsBtn">📊 Statistika</button>
+            <button type="button" class="close-btn" data-close="tasksDrawer">✕</button>
+          </div>
         </div>
 
-        <form class="add-task-form" id="addTaskForm">
-          <input type="text" id="newTaskInput" class="glass-input" placeholder="Yangi vazifa (masalan: IELTS Reading Test 2)" required />
-          <select id="newTaskPrio" class="glass-select">
-            <option value="High">Yuqori (+30 XP)</option>
-            <option value="Med" selected>O'rta (+20 XP)</option>
-          </select>
-          <button type="submit" class="btn-primary-glow" style="padding:10px 16px;">+</button>
+        <form class="add-task-form-v2" id="addTaskForm">
+          <input type="text" id="newTaskInput" class="glass-input" placeholder="Yangi vazifa (masalan: IELTS Reading Passage 1)" required />
+          <div class="add-task-row2">
+            <select id="newTaskPrio" class="glass-select">
+              <option value="critical">🔴 Eng kerakli</option>
+              <option value="needed" selected>🟡 Kerakli</option>
+              <option value="optional">🟢 Uncha kerakli emas</option>
+            </select>
+            <select id="newTaskMins" class="glass-select">
+              <option value="5">5 daq</option>
+              <option value="15">15 daq</option>
+              <option value="25" selected>25 daq</option>
+              <option value="45">45 daq</option>
+              <option value="60">60 daq</option>
+            </select>
+            <button type="submit" class="btn-primary-glow" style="padding:9px 14px;">+ Qo'shish</button>
+          </div>
         </form>
 
-        <div class="drawer-section-title">Bugungi vazifalar</div>
+        <!-- Priority Filter Tabs -->
+        <div class="prio-tabs" id="prioTabs">
+          <button type="button" class="prio-tab active" data-prio-filter="all">Barchasi</button>
+          <button type="button" class="prio-tab" data-prio-filter="critical">🔴 Eng kerakli</button>
+          <button type="button" class="prio-tab" data-prio-filter="needed">🟡 Kerakli</button>
+          <button type="button" class="prio-tab" data-prio-filter="optional">🟢 Uncha emas</button>
+        </div>
+
         <div class="tasks-list" id="tasksList"></div>
 
-        <div class="drawer-section-title" style="margin-top:14px;">Kunlik RPG Topshiriqlar</div>
+        <div class="drawer-section-title" style="margin-top:16px;">Kunlik RPG Topshiriqlar</div>
         <div class="quests-list" id="questsList"></div>
       </div>
     </div>
 
-    <!-- BACKGROUNDS & COMPANION MOOD DRAWER -->
+    <!-- STATISTIKA REJIMI DRAWER -->
+    <div class="modal-backdrop" id="statsDrawer" hidden>
+      <div class="drawer-card drawer-tall">
+        <div class="drawer-head">
+          <div>
+            <h2>Statistika Rejimi</h2>
+            <p class="muted-text">Bajarilgan foiz va yana qancha foiz qilish kerakligi</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-glass btn-sm" id="jumpToTasksBtn">✅ Tasklar</button>
+            <button type="button" class="close-btn" data-close="statsDrawer">✕</button>
+          </div>
+        </div>
+
+        <!-- Hero Completion & Remaining Percentage Card -->
+        <div class="stats-hero-card">
+          <div class="stats-ring-wrap">
+            <svg width="118" height="118" viewBox="0 0 120 120" class="stats-svg">
+              <defs>
+                <linearGradient id="statsGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#34D399"/>
+                  <stop offset="100%" stop-color="#A78BFA"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+              <circle id="statsRingArc" cx="60" cy="60" r="50" fill="none" stroke="url(#statsGrad)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+            </svg>
+            <div class="stats-ring-center">
+              <span class="stats-big-pct" id="statsDonePct">0%</span>
+              <span class="stats-sub-lbl">Bajarildi</span>
+            </div>
+          </div>
+
+          <div class="stats-hero-info">
+            <div class="stats-need-pill">
+              <span class="stats-need-label">Qilishingiz kerak:</span>
+              <strong class="stats-need-val" id="statsRemainPct">100%</strong>
+            </div>
+            <div class="stats-kpi-grid">
+              <div class="stats-kpi">
+                <span id="statsFullDoneCount">0/0</span>
+                <small>100% task</small>
+              </div>
+              <div class="stats-kpi">
+                <span id="statsSpentMins">0 daq</span>
+                <small>Ishlangan</small>
+              </div>
+              <div class="stats-kpi">
+                <span id="statsRemainMins">0 daq</span>
+                <small>Qolgan</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown by 3 Priority Categories -->
+        <div class="drawer-section-title" style="margin-top:14px;">Ustuvorlik bo'yicha holat</div>
+        <div class="stats-prio-list" id="statsPrioList"></div>
+
+        <!-- Task-by-Task Percentage Breakdown -->
+        <div class="drawer-section-title" style="margin-top:14px;">Vazifalar kesimida (bosib davom ettiring)</div>
+        <div class="stats-task-breakdown" id="statsTaskBreakdown"></div>
+
+        <!-- 7-Day Consistency Mini Chart -->
+        <div class="drawer-section-title" style="margin-top:14px;">Oxirgi 7 kunlik natija</div>
+        <div class="stats-week-bars" id="statsWeekBars"></div>
+      </div>
+    </div>
+
+    <!-- BACKGROUNDS DRAWER -->
     <div class="modal-backdrop" id="themesDrawer" hidden>
       <div class="drawer-card">
         <div class="drawer-head">
@@ -253,6 +361,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=1.2"></script>
+  <script src="./app.js?v=1.3"></script>
 </body>
 </html>
