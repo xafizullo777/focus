@@ -1,9 +1,9 @@
-const CACHE = 'focusmate-v13';
+const CACHE = 'focusmate-v14';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.3',
-  './app.js?v=1.3',
+  './styles.css?v=1.4',
+  './app.js?v=1.4',
   './manifest.json',
   './icon.svg',
   './assets/bg-cyber.webp',

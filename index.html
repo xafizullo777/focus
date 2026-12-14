@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FocusMate — Shaxsiy O'qish Yordamchisi</title>
-  <meta name="description" content="Shaffof shisha effektli shaxsiy o'qish yordamchisi, suzuvchi Star Dragon kompanioni, Task va Statistika rejimlari, Deep Focus va Gemini AI." />
+  <meta name="description" content="Shaffof shisha effektli shaxsiy o'qish yordamchisi, Dars Ilovalari Paneli, Qattiq Fokus Qulfi, Task va Statistika rejimlari." />
   <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.3" />
+  <link rel="stylesheet" href="./styles.css?v=1.4" />
 </head>
 <body>
   <div class="app-stage" id="appStage">
@@ -45,7 +45,7 @@
         </button>
       </div>
 
-      <!-- Top-Right 5 High-Contrast Circular Glass Icon Buttons -->
+      <!-- Top-Right 5 Circular Glass Icon Buttons -->
       <div class="hud-actions">
         <button type="button" class="circle-icon-btn" id="openTasksBtn" title="Task Rejimi" aria-label="Task Rejimi">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>
@@ -71,6 +71,23 @@
       </div>
     </header>
 
+    <!-- STUDY APPS DOCK (In the Upper-Center Window Zone!) -->
+    <section class="study-dock-card" id="studyDockCard" aria-label="Dars ilovalari paneli">
+      <div class="study-dock-head">
+        <div class="study-dock-title-wrap">
+          <span class="study-dock-title">📚 Dars Ilovalari</span>
+          <button type="button" class="lock-toggle-pill active" id="strictLockToggleBtn" title="Qattiq Qulf Rejimi">
+            <span id="strictLockLabel">🔒 Qattiq Qulf: ON</span>
+          </button>
+        </div>
+        <div class="study-dock-head-btns">
+          <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova qo'shish / tahrirlash">＋</button>
+          <button type="button" class="dock-mini-btn" id="collapseDockBtn" title="Yashirish / Ko'rsatish">▾</button>
+        </div>
+      </div>
+      <div class="study-dock-grid" id="studyDockGrid"></div>
+    </section>
+
     <!-- Always-Visible Floating Star Dragon Companion -->
     <div class="companion-stage" id="companionStage" role="button" tabindex="0" aria-label="Star Dragon Companion">
       <div class="companion-aura" id="companionAura"></div>
@@ -85,8 +102,8 @@
       <div class="quick-pills" id="quickPills">
         <button type="button" class="q-pill" data-open-tasks="1">✅ Tasklar</button>
         <button type="button" class="q-pill" data-open-stats="1">📊 Statistika</button>
+        <button type="button" class="q-pill" id="openAppsQuickBtn">📚 Dars ilovalari</button>
         <button type="button" class="q-pill" data-prompt="Bugungi o'qish rejamni tuzib ber">✨ Rejam</button>
-        <button type="button" class="q-pill" data-prompt="25 daqiqa fokus boshla">⚡ 25m Fokus</button>
         <button type="button" class="q-pill" data-prompt="Dangasalik qilyapman, meni qattiqqo'l ogohlantir">🔥 Turg'iz</button>
       </div>
 
@@ -101,9 +118,9 @@
       </form>
     </section>
 
-    <!-- DEDICATED DEEP FOCUS OVERLAY (Task-linked + Persistent Timer) -->
+    <!-- DEDICATED DEEP FOCUS & STRICT LOCK OVERLAY -->
     <div class="focus-overlay" id="focusOverlay" hidden>
-      <div class="focus-card">
+      <div class="focus-card" id="focusCard">
         <div class="drawer-head">
           <div>
             <h2 id="focusModeHeading">Deep Focus Rejimi</h2>
@@ -112,7 +129,16 @@
           <button type="button" class="close-btn" id="closeFocusBtn" aria-label="Yopish">✕</button>
         </div>
 
-        <!-- Live Task Progress Strip when running a specific task -->
+        <!-- Strict Lock Status Banner -->
+        <div class="strict-lock-banner" id="strictLockBanner" hidden>
+          <span id="strictLockBannerText">🔒 QULF FAOL • Tugashigacha chiqib bo'lmaydi</span>
+          <span class="strict-all-pct" id="strictAllPctBadge">Jami: 0%</span>
+        </div>
+
+        <!-- Escape / Distraction Warning Alert -->
+        <div class="escape-alert" id="escapeAlert" hidden></div>
+
+        <!-- Live Task Progress Strip -->
         <div class="focus-task-banner" id="focusTaskBanner" hidden>
           <div class="focus-task-banner-top">
             <span class="prio-chip" id="focusTaskPrioChip">Eng kerakli</span>
@@ -121,19 +147,19 @@
           <div class="mini-progress-track">
             <div class="mini-progress-fill" id="focusTaskBarFill" style="width:0%"></div>
           </div>
-          <p class="focus-rule-note">⏱ Vaqt to'liq tugagandagina vazifa 100% bo'ladi. Yarim yo'lda to'xtatsangiz, o'tgan vaqtga mos foiz saqlanadi.</p>
+          <p class="focus-rule-note">⏱ Vaqt 00:00 ga yetgandagina 100% bo'ladi. Ruxsatsiz boshqa ilovaga chiqsangiz taymer to'xtaydi!</p>
         </div>
 
-        <!-- Presets shown only for Free Focus (not locked to a task) -->
+        <!-- Presets shown only for Free Focus / Break -->
         <div class="focus-presets" id="focusPresetsRow">
           <button type="button" class="preset-pill active" data-mins="25">25m Classic</button>
           <button type="button" class="preset-pill" data-mins="50">50m Deep</button>
           <button type="button" class="preset-pill" data-mins="15">15m Sprint</button>
-          <button type="button" class="preset-pill" data-mins="5">5m Tanaffus</button>
+          <button type="button" class="preset-pill" data-mins="5">5m Dam olish</button>
         </div>
 
         <div class="focus-ring-stage">
-          <svg width="210" height="210" viewBox="0 0 216 216" class="focus-svg">
+          <svg width="196" height="196" viewBox="0 0 216 216" class="focus-svg">
             <defs>
               <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#A78BFA"/>
@@ -150,6 +176,12 @@
           </div>
         </div>
 
+        <!-- Whitelisted Study Apps accessible inside Lock Mode -->
+        <div class="lock-allowed-apps" id="lockAllowedAppsWrap" hidden>
+          <div class="lock-allowed-label">📚 Ruxsat etilgan dars ilovalari (chalg'ish hisoblanmaydi):</div>
+          <div class="lock-allowed-row" id="lockAllowedAppsRow"></div>
+        </div>
+
         <div class="ambient-row">
           <span class="ambient-label">Fon ovozi:</span>
           <button type="button" class="ambient-pill active" data-sound="none">🔇 O'chiq</button>
@@ -161,6 +193,46 @@
           <button type="button" class="btn-primary-glow" id="focusStartBtn">▶ Boshlash</button>
           <button type="button" class="btn-glass" id="focusResetBtn">↺ Qayta</button>
           <button type="button" class="btn-glass" id="focusFreeModeBtn" hidden>⚡ Erkin taymer</button>
+        </div>
+
+        <!-- 5-Second Hold-to-Unlock Emergency Button (Only when Strictly Locked) -->
+        <div class="emergency-unlock-wrap" id="emergencyUnlockWrap" hidden>
+          <button type="button" class="emergency-hold-btn" id="emergencyHoldBtn">
+            <span class="emergency-hold-bar" id="emergencyHoldBar"></span>
+            <span class="emergency-hold-label" id="emergencyHoldLabel">🔒 Favqulodda chiqish (5 soniya bosib turing)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDY APPS MANAGER DRAWER -->
+    <div class="modal-backdrop" id="appsDrawer" hidden>
+      <div class="drawer-card drawer-tall">
+        <div class="drawer-head">
+          <div>
+            <h2>Dars Ilovalarini Sozlash</h2>
+            <p class="muted-text">Faqat o'qish uchun ruxsat etilgan sayt/ilovalarni kiriting</p>
+          </div>
+          <button type="button" class="close-btn" data-close="appsDrawer">✕</button>
+        </div>
+
+        <form class="add-task-form-v2" id="addStudyAppForm">
+          <div class="add-task-row2">
+            <input type="text" id="newAppIcon" class="glass-input" value="📘" maxlength="4" style="width:52px;text-align:center;" title="Belgi" />
+            <input type="text" id="newAppName" class="glass-input" placeholder="Nomi (masalan: Quizlet)" required style="flex:1;" />
+          </div>
+          <div class="add-task-row2">
+            <input type="url" id="newAppUrl" class="glass-input" placeholder="Havola (https://quizlet.com)" required style="flex:1;" />
+            <button type="submit" class="btn-primary-glow" style="padding:9px 14px;">+ Qo'shish</button>
+          </div>
+        </form>
+
+        <div class="drawer-section-title">Sizning dars ilovalaringiz</div>
+        <div class="tasks-list" id="studyAppsManagerList"></div>
+
+        <div class="android-pin-tip">
+          <strong>📱 Android'da 100% jismoniy qulf (Home tugmasini yopish):</strong><br/>
+          Telefoningizda <em>Sozlamalar → Xavfsizlik → Ilovani mahkamlash (App Pinning)</em> ni yoqing va FocusMate ni ekranga qadab qo'ying.
         </div>
       </div>
     </div>
@@ -198,7 +270,6 @@
           </div>
         </form>
 
-        <!-- Priority Filter Tabs -->
         <div class="prio-tabs" id="prioTabs">
           <button type="button" class="prio-tab active" data-prio-filter="all">Barchasi</button>
           <button type="button" class="prio-tab" data-prio-filter="critical">🔴 Eng kerakli</button>
@@ -227,7 +298,6 @@
           </div>
         </div>
 
-        <!-- Hero Completion & Remaining Percentage Card -->
         <div class="stats-hero-card">
           <div class="stats-ring-wrap">
             <svg width="118" height="118" viewBox="0 0 120 120" class="stats-svg">
@@ -262,22 +332,19 @@
                 <small>Ishlangan</small>
               </div>
               <div class="stats-kpi">
-                <span id="statsRemainMins">0 daq</span>
-                <small>Qolgan</small>
+                <span id="statsEscapeCount">0</span>
+                <small>Chalg'ish</small>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Breakdown by 3 Priority Categories -->
         <div class="drawer-section-title" style="margin-top:14px;">Ustuvorlik bo'yicha holat</div>
         <div class="stats-prio-list" id="statsPrioList"></div>
 
-        <!-- Task-by-Task Percentage Breakdown -->
         <div class="drawer-section-title" style="margin-top:14px;">Vazifalar kesimida (bosib davom ettiring)</div>
         <div class="stats-task-breakdown" id="statsTaskBreakdown"></div>
 
-        <!-- 7-Day Consistency Mini Chart -->
         <div class="drawer-section-title" style="margin-top:14px;">Oxirgi 7 kunlik natija</div>
         <div class="stats-week-bars" id="statsWeekBars"></div>
       </div>
@@ -361,6 +428,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=1.3"></script>
+  <script src="./app.js?v=1.4"></script>
 </body>
 </html>

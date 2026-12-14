@@ -1,5 +1,5 @@
-const STORAGE_KEY = 'focusmate_dragon_v13';
-const PREV_STORAGE_KEY = 'focusmate_dragon_v12';
+const STORAGE_KEY = 'focusmate_dragon_v14';
+const PREV_KEYS = ['focusmate_dragon_v13', 'focusmate_dragon_v12'];
 const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
 const PRIO_META = {
@@ -17,6 +17,13 @@ const MOODS = {
   relaxed:  { label: '☕ Star Dragon • Dam olish',  cls: 'mood-happy' }
 };
 
+const DEFAULT_STUDY_APPS = [
+  { id: 'app_quizlet', icon: '🧠', name: 'Quizlet', url: 'https://quizlet.com' },
+  { id: 'app_ielts',   icon: '📖', name: 'IELTS',   url: 'https://ieltsonlinetests.com' },
+  { id: 'app_desmos',  icon: '📐', name: 'SAT Math', url: 'https://www.desmos.com/calculator' },
+  { id: 'app_trans',   icon: '🌐', name: 'Tarjimon', url: 'https://translate.google.com' }
+];
+
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -30,8 +37,11 @@ const DEFAULT_STATE = {
   aiKey: '',
   activeModel: '',
   studyTrack: 'IELTS 8.0+ & SAT Math',
+  strictLock: true,
+  escapeCountToday: 0,
   focusSessionsToday: 0,
   chatCountToday: 0,
+  studyApps: DEFAULT_STUDY_APPS,
   tasks: [
     { id: 't1', title: 'IELTS Reading — Passage 1 mashqi', priority: 'critical', targetSeconds: 25 * 60, spentSeconds: 0, done: false },
     { id: 't2', title: 'SAT Math — 15 ta masala yechish', priority: 'needed', targetSeconds: 25 * 60, spentSeconds: 0, done: false },
@@ -42,8 +52,8 @@ const DEFAULT_STATE = {
   messages: [
     {
       role: 'alya',
-      text: "Salom! Task rejimidan biror vazifani bosib boshlang — vaqt to'liq tugagandagina 100% bo'ladi, aks holda o'tgan vaqtga qarab foiz yoziladi.",
-      action: { type: 'open-tasks', label: '✅ Task rejimini ochish', xp: 'Boshlash' }
+      text: "Salom! Yuqoridagi panelga faqat dars ilovalaringizni qo'ying. Task boshlaganda Qattiq Qulf yoqiladi — 100% tugagach dam olish ochiladi!",
+      action: { type: 'open-tasks', label: '✅ Task rejimini boshlash', xp: '🔒 Qulf' }
     }
   ]
 };
@@ -72,11 +82,18 @@ function normalizeTask(t) {
 function loadState() {
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) raw = localStorage.getItem(PREV_STORAGE_KEY);
+    if (!raw) {
+      for (const k of PREV_KEYS) {
+        raw = localStorage.getItem(k);
+        if (raw) break;
+      }
+    }
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
     const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
     merged.tasks = Array.isArray(merged.tasks) ? merged.tasks.map(normalizeTask) : structuredClone(DEFAULT_STATE.tasks);
+    merged.studyApps = Array.isArray(merged.studyApps) && merged.studyApps.length ? merged.studyApps : structuredClone(DEFAULT_STUDY_APPS);
+    if (typeof merged.strictLock !== 'boolean') merged.strictLock = true;
     if (!merged.dailyStats || typeof merged.dailyStats !== 'object') merged.dailyStats = {};
     return merged;
   } catch {
@@ -88,6 +105,8 @@ let state = loadState();
 let aiHistory = [];
 let deferredPwaPrompt = null;
 let activePrioFilter = 'all';
+let wakeLockSentinel = null;
+let authorizedStudyExitUntil = 0;
 
 function saveState() {
   recordTodayStat();
@@ -143,7 +162,7 @@ function recordTodayStat() {
 }
 
 function getLevelInfo(xp) {
-  return { level: Math.floor(xp / 150) + 1 };
+  return { level: Math.floor(Math.max(0, xp) / 150) + 1 };
 }
 
 function showToast(msg) {
@@ -176,7 +195,7 @@ function setBackground(bgKey) {
 
 function awardXp(amount, reason) {
   const before = getLevelInfo(state.xp).level;
-  state.xp += amount;
+  state.xp = Math.max(0, state.xp + amount);
   const after = getLevelInfo(state.xp).level;
   saveState();
   renderHud();
@@ -184,7 +203,7 @@ function awardXp(amount, reason) {
     setMood('happy');
     showToast(`🎉 Yangi daraja: Lv.${after}! (+${amount} XP)`);
   } else if (reason) {
-    showToast(`${reason} (+${amount} XP)`);
+    showToast(`${reason} (${amount >= 0 ? '+' : ''}${amount} XP)`);
   }
 }
 
@@ -201,10 +220,63 @@ function renderHud() {
   badge.hidden = pending === 0;
 
   document.getElementById('hudPctBadge').textContent = `${stats.donePct}%`;
+
+  const lockBtn = document.getElementById('strictLockToggleBtn');
+  lockBtn.classList.toggle('active', !!state.strictLock);
+  document.getElementById('strictLockLabel').textContent = state.strictLock ? '🔒 Qattiq Qulf: ON' : '🔓 Qulf: OFF';
 }
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+/* === STUDY APPS DOCK & MANAGER === */
+function renderStudyDock() {
+  const grid = document.getElementById('studyDockGrid');
+  const apps = state.studyApps || [];
+  const tiles = apps.slice(0, 7).map(a => `
+    <a class="study-app-tile" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" data-study-app-launch="${escapeHtml(a.name)}">
+      <span class="study-app-emoji">${escapeHtml(a.icon || '📘')}</span>
+      <span class="study-app-name">${escapeHtml(a.name)}</span>
+    </a>
+  `).join('');
+
+  grid.innerHTML = tiles + `
+    <button type="button" class="study-app-tile add-tile" id="dockAddTileBtn">
+      <span class="study-app-emoji">＋</span>
+      <span class="study-app-name">Qo'shish</span>
+    </button>
+  `;
+
+  // Also mirror into Lock Screen allowed apps strip
+  const lockRow = document.getElementById('lockAllowedAppsRow');
+  lockRow.innerHTML = apps.map(a => `
+    <a class="lock-app-chip" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" data-study-app-launch="${escapeHtml(a.name)}">
+      <span>${escapeHtml(a.icon || '📘')}</span>
+      <span>${escapeHtml(a.name)}</span>
+    </a>
+  `).join('');
+}
+
+function renderStudyAppsManager() {
+  const list = document.getElementById('studyAppsManagerList');
+  const apps = state.studyApps || [];
+  if (!apps.length) {
+    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:12px;">Hozircha dars ilovasi qo'shilmagan.</p>`;
+    return;
+  }
+  list.innerHTML = apps.map(a => `
+    <div class="quest-item">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span style="font-size:1.15rem;">${escapeHtml(a.icon || '📘')}</span>
+        <div style="min-width:0;">
+          <div style="font-size:0.82rem;font-weight:700;">${escapeHtml(a.name)}</div>
+          <div style="font-size:0.68rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.url)}</div>
+        </div>
+      </div>
+      <button type="button" class="mini-icon-btn" data-del-study-app="${a.id}" title="O'chirish">✕</button>
+    </div>
+  `).join('');
 }
 
 function renderChat() {
@@ -227,7 +299,7 @@ function renderChat() {
     } else if (m.action && m.action.type === 'open-stats') {
       actionHtml = `<button type="button" class="chat-action-card" data-open-stats="1">
            <span>${escapeHtml(m.action.label)}</span>
-           <span class="chat-action-xp">${escapeHtml(m.action.xp || 'Ko\'rish')}</span>
+           <span class="chat-action-xp">${escapeHtml(m.action.xp || "Ko'rish")}</span>
          </button>`;
     }
     return `
@@ -248,7 +320,7 @@ function pushMessage(role, text, action = null) {
   renderChat();
 }
 
-/* === TASK REJIMI (3 Priority Tiers, Strict Timer-Only Completion) === */
+/* === TASK REJIMI === */
 function renderTasksDrawer() {
   const list = document.getElementById('tasksList');
   const stats = computeStats();
@@ -304,8 +376,8 @@ function renderTasksDrawer() {
 
   const quests = [
     { title: '1 ta vazifani taymer bilan 100% tugatish', done: stats.fullDone >= 1, xp: '+40 XP' },
-    { title: 'Umumiy bajarilishni 50%+ ga yetkazish', done: stats.donePct >= 50, xp: '+30 XP' },
-    { title: 'Yordamchi bilan kunlik reja tuzish', done: state.chatCountToday >= 1, xp: '+15 XP' }
+    { title: 'Chalg\'imasdan (0 marta chiqib) o\'qish', done: state.focusSessionsToday >= 1 && state.escapeCountToday === 0, xp: '+35 XP' },
+    { title: 'Barcha vazifalarni 100% qilib dam olishni ochish', done: stats.totalTasks > 0 && stats.donePct >= 100, xp: '+60 XP' }
   ];
   document.getElementById('questsList').innerHTML = quests.map(q => `
     <div class="quest-item ${q.done ? 'done' : ''}">
@@ -342,12 +414,12 @@ function renderStatsDrawer() {
   document.getElementById('statsRemainPct').textContent = `${s.remainPct}%`;
   document.getElementById('statsFullDoneCount').textContent = `${s.fullDone}/${s.totalTasks}`;
   document.getElementById('statsSpentMins').textContent = `${s.spentMins} daq`;
-  document.getElementById('statsRemainMins').textContent = `${s.remainMins} daq`;
+  document.getElementById('statsEscapeCount').textContent = String(state.escapeCountToday || 0);
 
   const offset = STATS_RING_CIRC * (1 - s.donePct / 100);
   document.getElementById('statsRingArc').style.strokeDashoffset = String(offset.toFixed(2));
 
-  const prioHtml = ['critical', 'needed', 'optional'].map(key => {
+  document.getElementById('statsPrioList').innerHTML = ['critical', 'needed', 'optional'].map(key => {
     const meta = PRIO_META[key];
     const g = s.byPrio[key];
     return `
@@ -362,9 +434,8 @@ function renderStatsDrawer() {
       </div>
     `;
   }).join('');
-  document.getElementById('statsPrioList').innerHTML = prioHtml;
 
-  const taskRows = state.tasks.length
+  document.getElementById('statsTaskBreakdown').innerHTML = state.tasks.length
     ? state.tasks.map(t => {
         const pct = getTaskPct(t);
         const remPct = Math.max(0, 100 - pct);
@@ -380,9 +451,7 @@ function renderStatsDrawer() {
         `;
       }).join('')
     : `<p class="muted-text" style="text-align:center;padding:10px;">Vazifa qo'shilmagan</p>`;
-  document.getElementById('statsTaskBreakdown').innerHTML = taskRows;
 
-  // 7-day history bars
   const daysShort = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
   const bars = [];
   for (let i = 6; i >= 0; i--) {
@@ -401,7 +470,7 @@ function renderStatsDrawer() {
   document.getElementById('statsWeekBars').innerHTML = bars.join('');
 }
 
-/* === PERSISTENT TASK-LINKED DEEP FOCUS TIMER === */
+/* === FULLSCREEN, WAKELOCK & STRICT FOCUS LOCK TIMER === */
 const RING_CIRC = 578.05;
 const focus = {
   taskId: null,
@@ -416,6 +485,38 @@ const focus = {
   audioCtx: null,
   noiseNode: null
 };
+
+function isStrictlyLockedNow() {
+  const isBreak = !focus.taskId && focus.total <= 300;
+  return Boolean(state.strictLock && focus.running && !isBreak);
+}
+
+async function enterLockEnvironment() {
+  try {
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen().catch(() => {});
+    }
+  } catch {}
+  try {
+    if ('wakeLock' in navigator && !wakeLockSentinel) {
+      wakeLockSentinel = await navigator.wakeLock.request('screen').catch(() => null);
+    }
+  } catch {}
+}
+
+async function exitLockEnvironment() {
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen().catch(() => {});
+    }
+  } catch {}
+  try {
+    if (wakeLockSentinel) {
+      await wakeLockSentinel.release().catch(() => {});
+      wakeLockSentinel = null;
+    }
+  } catch {}
+}
 
 function formatClock(sec) {
   const s = Math.max(0, Math.floor(sec));
@@ -443,15 +544,31 @@ function persistTimerState() {
 
 function updateFocusUI() {
   const str = formatClock(focus.remaining);
+  const locked = isStrictlyLockedNow();
+  const stats = computeStats();
+
   document.getElementById('focusDigits').textContent = str;
   document.getElementById('hudTimerText').textContent = str;
   document.getElementById('hudTimerBtn').classList.toggle('running', focus.running);
 
   const progress = 1 - focus.remaining / Math.max(1, focus.total);
   document.getElementById('focusRingArc').style.strokeDashoffset = String((RING_CIRC * progress).toFixed(2));
-  document.getElementById('focusStartBtn').textContent = focus.running ? '⏸ Pauza va saqlash' : '▶ Boshlash';
+
+  document.getElementById('focusOverlay').classList.toggle('strict-locked', locked);
+  document.getElementById('focusCard').classList.toggle('locked-border', locked);
+  document.getElementById('closeFocusBtn').hidden = locked;
+  document.getElementById('strictLockBanner').hidden = !locked;
+  document.getElementById('strictAllPctBadge').textContent = `Jami: ${stats.donePct}%`;
+  document.getElementById('lockAllowedAppsWrap').hidden = !locked;
+  document.getElementById('emergencyUnlockWrap').hidden = !locked;
+  document.getElementById('focusResetBtn').hidden = locked;
+  document.getElementById('focusStartBtn').hidden = locked;
+
+  if (!locked) {
+    document.getElementById('focusStartBtn').textContent = focus.running ? '⏸ Pauza va saqlash' : '▶ Boshlash';
+  }
   document.getElementById('focusStateLabel').textContent = focus.running
-    ? (focus.total <= 300 && !focus.taskId ? 'Dam olish vaqti...' : 'Chuqur fokus faol...')
+    ? (locked ? '🔒 Qulflangan fokus...' : (focus.total <= 300 && !focus.taskId ? '☕ Dam olish vaqti' : 'Chuqur fokus faol...'))
     : 'Tayyor';
 
   const taskBanner = document.getElementById('focusTaskBanner');
@@ -465,8 +582,8 @@ function updateFocusUI() {
       const meta = PRIO_META[task.priority] || PRIO_META.needed;
       taskBanner.hidden = false;
       presetsRow.hidden = true;
-      freeBtn.hidden = false;
-      document.getElementById('focusModeHeading').textContent = 'Vazifa Taymeri';
+      freeBtn.hidden = locked;
+      document.getElementById('focusModeHeading').textContent = locked ? '🔒 Qattiq Fokus Qulfi' : 'Vazifa Taymeri';
       document.getElementById('focusTaskSubtitle').textContent = task.title;
       const chip = document.getElementById('focusTaskPrioChip');
       chip.textContent = meta.label;
@@ -477,9 +594,9 @@ function updateFocusUI() {
     }
   }
   taskBanner.hidden = true;
-  presetsRow.hidden = false;
+  presetsRow.hidden = locked;
   freeBtn.hidden = true;
-  document.getElementById('focusModeHeading').textContent = 'Deep Focus Rejimi';
+  document.getElementById('focusModeHeading').textContent = locked ? '🔒 Qattiq Fokus Qulfi' : 'Deep Focus Rejimi';
   document.getElementById('focusTaskSubtitle').textContent = focus.taskTitle;
 }
 
@@ -539,6 +656,7 @@ function startTaskFocus(taskId) {
     return;
   }
   stopFocusTimer(true);
+  document.getElementById('escapeAlert').hidden = true;
   focus.taskId = task.id;
   focus.taskTitle = task.title;
   focus.total = task.targetSeconds;
@@ -587,6 +705,7 @@ function stopFocusTimer(silent = false) {
   clearInterval(focus.timerId);
   focus.timerId = null;
   stopAmbientSound();
+  exitLockEnvironment();
   persistTimerState();
   renderHud();
   renderTasksDrawer();
@@ -619,6 +738,7 @@ function completeFocusSession() {
   clearInterval(focus.timerId);
   focus.timerId = null;
   stopAmbientSound();
+  exitLockEnvironment();
   focus.taskId = null;
   focus.total = 25 * 60;
   focus.remaining = 25 * 60;
@@ -628,7 +748,7 @@ function completeFocusSession() {
 
   if (isBreak) {
     setMood('default');
-    pushMessage('alya', "Tanaffus tugadi! Endi keyingi vazifani 100% qilamizmi?", {
+    pushMessage('alya', "☕ Dam olish tugadi! Keyingi vazifani boshlashga tayyormisiz?", {
       type: 'open-tasks', label: '✅ Tasklarga qaytish', xp: 'Davom'
     });
   } else {
@@ -641,11 +761,19 @@ function completeFocusSession() {
     }
     awardXp(xpGain, completedTaskId ? `100% Bajarildi: ${completedTitle}` : 'Fokus sessiyasi yakunlandi!');
     const stats = computeStats();
-    pushMessage(
-      'alya',
-      `🔥 Ajoyib! "${completedTitle}" 100% yakunlandi (+${xpGain} XP). Umumiy statistika: ${stats.donePct}% bajarildi, yana ${stats.remainPct}% qoldi!`,
-      { type: 'open-stats', label: `📊 Statistikani ko'rish (${stats.donePct}%)`, xp: `Qoldi: ${stats.remainPct}%` }
-    );
+    if (stats.totalTasks > 0 && stats.donePct >= 100) {
+      pushMessage(
+        'alya',
+        `🏆 100% BARCHA MASHQLAR TUGADI! Qulf to'liq ochildi — endi bemalol dam olishingiz va ilovadan chiqishingiz mumkin!`,
+        { type: 'focus', mins: 5, label: '🔓 5m Dam olish (Tanaffus)', xp: 'Ozodlik', title: 'Dam olish vaqti' }
+      );
+    } else {
+      pushMessage(
+        'alya',
+        `🔥 "${completedTitle}" 100% yakunlandi (+${xpGain} XP)! Qolgan mashqlar: ${stats.remainPct}%. 5 daqiqa dam olasizmi?`,
+        { type: 'focus', mins: 5, label: '☕ 5m Dam olish taymeri', xp: 'Tanaffus', title: '5 daqiqalik dam olish' }
+      );
+    }
   }
   renderHud();
   renderTasksDrawer();
@@ -673,11 +801,13 @@ function runTimerTick() {
 
 function toggleFocusRun() {
   if (focus.running) { stopFocusTimer(false); return; }
+  document.getElementById('escapeAlert').hidden = true;
   focus.running = true;
   focus.lastTickMs = Date.now();
   focus.endTime = Date.now() + focus.remaining * 1000;
   setMood(focus.total <= 300 && !focus.taskId ? 'relaxed' : 'focused');
   if (focus.sound !== 'none') startAmbientSound(focus.sound);
+  if (isStrictlyLockedNow()) enterLockEnvironment();
   persistTimerState();
   updateFocusUI();
   focus.timerId = setInterval(runTimerTick, 1000);
@@ -706,9 +836,65 @@ function syncActiveTimerOnLoad() {
   }
 }
 
+/* === ANTI-ESCAPE DISTRACTION GUARD === */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && focus.running) runTimerTick();
+  if (document.hidden) {
+    if (isStrictlyLockedNow()) {
+      const isAuthorized = Date.now() < authorizedStudyExitUntil;
+      if (!isAuthorized) {
+        // Unauthorized app switch during Strict Lock: immediately pause timer & penalize!
+        state.escapeCountToday = (state.escapeCountToday || 0) + 1;
+        stopFocusTimer(true);
+        awardXp(-10, '');
+        setMood('strict');
+        const alertEl = document.getElementById('escapeAlert');
+        alertEl.textContent = `⚠️ Ruxsatsiz ilovadan chiqib ketdingiz! Taymer to'xtatildi (-10 XP). Faqat yuqoridagi "Dars ilovalari" orqali o'tishga ruxsat bor.`;
+        alertEl.hidden = false;
+        document.getElementById('focusOverlay').hidden = false;
+        updateFocusUI();
+      }
+    }
+  } else {
+    if (focus.running) runTimerTick();
+  }
 });
+
+/* === 5-SECOND HOLD-TO-UNLOCK EMERGENCY HANDLER === */
+let holdInterval = null;
+let holdStartMs = 0;
+const HOLD_DURATION_MS = 5000;
+
+function cancelEmergencyHold() {
+  clearInterval(holdInterval);
+  holdInterval = null;
+  document.getElementById('emergencyHoldBar').style.width = '0%';
+  document.getElementById('emergencyHoldLabel').textContent = '🔒 Favqulodda chiqish (5 soniya bosib turing)';
+}
+
+function startEmergencyHold(e) {
+  e.preventDefault();
+  if (!isStrictlyLockedNow()) return;
+  holdStartMs = Date.now();
+  clearInterval(holdInterval);
+  holdInterval = setInterval(() => {
+    const elapsed = Date.now() - holdStartMs;
+    const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+    const leftSec = Math.max(0, Math.ceil((HOLD_DURATION_MS - elapsed) / 1000));
+    document.getElementById('emergencyHoldBar').style.width = `${pct}%`;
+    document.getElementById('emergencyHoldLabel').textContent = `⏳ Qulf ochilmoqda... (${leftSec}s)`;
+    if (elapsed >= HOLD_DURATION_MS) {
+      cancelEmergencyHold();
+      stopFocusTimer(false);
+      showToast("Qulf majburan ochildi — faqat o'tgan vaqt foizi saqlandi");
+    }
+  }, 80);
+}
+
+const holdBtn = document.getElementById('emergencyHoldBtn');
+holdBtn.addEventListener('pointerdown', startEmergencyHold);
+holdBtn.addEventListener('pointerup', cancelEmergencyHold);
+holdBtn.addEventListener('pointerleave', cancelEmergencyHold);
+holdBtn.addEventListener('pointercancel', cancelEmergencyHold);
 
 /* === DYNAMIC LISTMODELS GEMINI AI + SMART OFFLINE COACH === */
 async function discoverGeminiModels(apiKey) {
@@ -819,18 +1005,8 @@ function runOfflineCoach(prompt) {
     addTask(title, 'critical', 25);
     setMood('happy');
     return {
-      text: `Tayyor! "${title}" (Eng kerakli • 25 daq) qo'shildi. Task rejimidan bosib boshlang!`,
-      action: { type: 'open-tasks', label: '✅ Task rejimini ochish', xp: 'Boshlash' }
-    };
-  }
-
-  const minMatch = q.match(/(\d{1,2})\s*(?:daqiqa|min|m\b)/);
-  if (q.includes('fokus') || q.includes('focus') || q.includes('taymer') || q.includes('boshla')) {
-    const mins = minMatch ? Math.min(60, Math.max(5, Number(minMatch[1]))) : 25;
-    setMood('focused');
-    return {
-      text: `Zo'r qaror! ${mins} daqiqa faqat natija uchun ishlaymiz.`,
-      action: { type: 'focus', mins, label: `▶ Fokus taymer (${mins}:00)`, xp: '+40 XP', title: `${mins} daqiqalik chuqur fokus` }
+      text: `Tayyor! "${title}" (Eng kerakli • 25 daq) qo'shildi. Task rejimidan bosib Qattiq Qulf bilan boshlang!`,
+      action: { type: 'open-tasks', label: '✅ Task rejimini ochish', xp: '🔒 Boshlash' }
     };
   }
 
@@ -839,9 +1015,9 @@ function runOfflineCoach(prompt) {
     const first = state.tasks.find(t => getTaskPct(t) < 100);
     return {
       text: first
-        ? `Bahonani yig'ishtiramiz! Hali ${stats.remainPct}% ish qolgan. "${first.title}" (${getTaskPct(first)}%) kutib turibdi!`
+        ? `Bahonani yig'ishtiramiz! Hali ${stats.remainPct}% ish qolgan. "${first.title}" (${getTaskPct(first)}%) ni Qattiq Qulf bilan hozir boshlang!`
         : "Vaqt ketmoqda! Task rejimiga bitta muhim vazifa qo'shib boshlang.",
-      action: { type: 'open-tasks', label: '✅ Vazifani hozir boshlash', xp: `Qoldi: ${stats.remainPct}%` }
+      action: { type: 'open-tasks', label: '🔒 Vazifani hozir boshlash', xp: `Qoldi: ${stats.remainPct}%` }
     };
   }
 
@@ -850,7 +1026,7 @@ function runOfflineCoach(prompt) {
     const pending = state.tasks.filter(t => getTaskPct(t) < 100);
     if (!pending.length) {
       setMood('happy');
-      return { text: "Bugungi barcha vazifalar 100% bajarilgan! Yangi vazifa qo'shishingiz mumkin." };
+      return { text: "Bugungi barcha vazifalar 100% bajarilgan! Bemalol dam olishingiz mumkin." };
     }
     const listStr = pending.slice(0, 3).map((t, i) => `${i + 1}. ${t.title} (${getTaskPct(t)}%)`).join('\n');
     return {
@@ -860,7 +1036,7 @@ function runOfflineCoach(prompt) {
   }
 
   setMood('default');
-  return { text: `Menga "Statistikam qanday?", "Rejamni tuz" yoki "Vazifa qo'sh: ..." deb yozing. Task rejimidan vazifani bosib taymer bilan 100% qiling!` };
+  return { text: `Menga "Statistikam qanday?", "Rejamni tuz" yoki "Vazifa qo'sh: ..." deb yozing. Taskni boshlasangiz Qattiq Qulf yoqiladi!` };
 }
 
 async function sendUserMessage(rawText) {
@@ -877,8 +1053,7 @@ async function sendUserMessage(rawText) {
     const sys = `You are Star Dragon, a sharp, loyal, supportive AI study companion inside FocusMate.
 Reply concisely in Uzbek (2-3 short sentences).
 Study track: ${state.studyTrack}. Level ${getLevelInfo(state.xp).level}, ${state.xp} XP, ${state.streak}-day streak.
-Today's task completion: ${stats.donePct}% done, ${stats.remainPct}% remaining. Pending tasks: ${pending}.
-Note: Tasks can only reach 100% by running their Focus Timer to completion.
+Today's task completion: ${stats.donePct}% done, ${stats.remainPct}% remaining. Strict Lock is ${state.strictLock ? 'ON' : 'OFF'}. Pending tasks: ${pending}.
 ALWAYS start with one mood tag: [MOOD:default], [MOOD:focused], [MOOD:happy], [MOOD:strict], [MOOD:thinking], or [MOOD:relaxed].
 If suggesting a timer, append [FOCUS:25] (or 15, 50, 5). If user asks to add a task, append [TASK:Task title].`;
 
@@ -924,6 +1099,29 @@ document.getElementById('chatForm').addEventListener('submit', (e) => {
 });
 
 document.addEventListener('click', (e) => {
+  const studyAppLaunch = e.target.closest('[data-study-app-launch]');
+  if (studyAppLaunch) {
+    // Whitelisted study app opened: grant 60s authorized study window so anti-escape guard won't penalize!
+    authorizedStudyExitUntil = Date.now() + 60 * 1000;
+    showToast(`📚 Ruxsat etilgan dars ilovasi: ${studyAppLaunch.dataset.studyAppLaunch}`);
+    return;
+  }
+
+  if (e.target.closest('#dockAddTileBtn')) {
+    renderStudyAppsManager();
+    document.getElementById('appsDrawer').hidden = false;
+    return;
+  }
+
+  const delStudyApp = e.target.closest('[data-del-study-app]');
+  if (delStudyApp) {
+    state.studyApps = state.studyApps.filter(a => a.id !== delStudyApp.dataset.delStudyApp);
+    saveState();
+    renderStudyDock();
+    renderStudyAppsManager();
+    return;
+  }
+
   const qBtn = e.target.closest('[data-prompt]');
   if (qBtn) { sendUserMessage(qBtn.dataset.prompt); return; }
 
@@ -973,11 +1171,47 @@ document.addEventListener('click', (e) => {
   }
 });
 
+document.getElementById('strictLockToggleBtn').addEventListener('click', () => {
+  state.strictLock = !state.strictLock;
+  saveState();
+  renderHud();
+  showToast(state.strictLock ? '🔒 Qattiq Qulf yoqildi — chiqib ketsangiz taymer to\'xtaydi' : '🔓 Qattiq Qulf o\'chirildi');
+});
+
+document.getElementById('collapseDockBtn').addEventListener('click', () => {
+  document.getElementById('studyDockCard').classList.toggle('collapsed');
+});
+
+document.getElementById('openAppsManagerBtn').addEventListener('click', () => {
+  renderStudyAppsManager();
+  document.getElementById('appsDrawer').hidden = false;
+});
+document.getElementById('openAppsQuickBtn').addEventListener('click', () => {
+  renderStudyAppsManager();
+  document.getElementById('appsDrawer').hidden = false;
+});
+
+document.getElementById('addStudyAppForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const icon = document.getElementById('newAppIcon').value.trim() || '📘';
+  const name = document.getElementById('newAppName').value.trim();
+  let url = document.getElementById('newAppUrl').value.trim();
+  if (!name || !url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  state.studyApps.push({ id: 'app_' + Date.now(), icon, name, url });
+  saveState();
+  renderStudyDock();
+  renderStudyAppsManager();
+  document.getElementById('newAppName').value = '';
+  document.getElementById('newAppUrl').value = '';
+  showToast(`📚 "${name}" dars paneliga qo'shildi ✓`);
+});
+
 const DRAGON_TAPS = [
-  { mood: 'default', text: "✨ Vazifani bosib boshlang — 100% ga yetkazamiz!" },
-  { mood: 'focused', text: "⚡ Har bir daqiqa statistikangizga foiz qo'shadi!" },
-  { mood: 'happy', text: "🌟 Barakalla, maqsad sari qat'iy davom eting!" },
-  { mood: 'strict', text: "🔥 Eng kerakli vazifadan boshlang, chalg'imang!" }
+  { mood: 'default', text: "✨ Qattiq Qulf bilan 100% ga yetkazamiz!" },
+  { mood: 'focused', text: "⚡ Faqat ruxsat etilgan dars ilovalaridan foydalaning!" },
+  { mood: 'happy', text: "🌟 Barcha mashqlar tugasa dam olish ochiladi!" },
+  { mood: 'strict', text: "🔥 Chalg'imang — chiqib ketsangiz -10 XP ketadi!" }
 ];
 let tapIdx = 0;
 document.getElementById('companionStage').addEventListener('click', () => {
@@ -989,9 +1223,13 @@ document.getElementById('companionStage').addEventListener('click', () => {
 
 document.getElementById('hudLevelBtn').addEventListener('click', () => { renderStatsDrawer(); document.getElementById('statsDrawer').hidden = false; });
 document.getElementById('hudTimerBtn').addEventListener('click', () => openFocusMode());
-document.getElementById('closeFocusBtn').addEventListener('click', () => { document.getElementById('focusOverlay').hidden = true; });
+document.getElementById('closeFocusBtn').addEventListener('click', () => {
+  if (isStrictlyLockedNow()) { showToast("🔒 Qulf faol! Tugashini kuting."); return; }
+  document.getElementById('focusOverlay').hidden = true;
+});
 document.getElementById('focusStartBtn').addEventListener('click', toggleFocusRun);
 document.getElementById('focusResetBtn').addEventListener('click', () => {
+  if (isStrictlyLockedNow()) return;
   stopFocusTimer(true);
   if (focus.taskId) {
     const t = state.tasks.find(x => x.id === focus.taskId);
@@ -1002,6 +1240,7 @@ document.getElementById('focusResetBtn').addEventListener('click', () => {
   updateFocusUI();
 });
 document.getElementById('focusFreeModeBtn').addEventListener('click', () => {
+  if (isStrictlyLockedNow()) return;
   stopFocusTimer(false);
   openFocusMode(25, "Erkin chuqur o'qish");
 });
@@ -1130,6 +1369,7 @@ function initApp() {
   setMood(state.mood || 'default');
   setBackground(state.bg || 'cyber');
   renderHud();
+  renderStudyDock();
   renderChat();
   renderTasksDrawer();
   renderStatsDrawer();
