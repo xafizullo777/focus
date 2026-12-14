@@ -9,12 +9,12 @@ const PRIO_META = {
 };
 
 const MOODS = {
-  default:  { label: '✨ Star Dragon • Tayyor',    cls: '' },
-  focused:  { label: '⚡ Star Dragon • Diqqat',     cls: 'mood-focused' },
-  happy:    { label: '🌟 Star Dragon • Xursand',    cls: 'mood-happy' },
-  strict:   { label: "🔥 Star Dragon • Qattiqqo'l", cls: 'mood-strict' },
-  thinking: { label: '🔮 Star Dragon • Tahlil',     cls: '' },
-  relaxed:  { label: '☕ Star Dragon • Dam olish',  cls: 'mood-happy' }
+  default:  { label: '✨ Liquid Core • Tayyor',    cls: '' },
+  focused:  { label: '⚡ Liquid Core • Diqqat',     cls: 'mood-focused' },
+  happy:    { label: '🌟 Liquid Core • Xursand',    cls: 'mood-happy' },
+  strict:   { label: "🔥 Liquid Core • Qattiqqo'l", cls: 'mood-strict' },
+  thinking: { label: '🔮 Liquid Core • Tahlil',     cls: '' },
+  relaxed:  { label: '☕ Liquid Core • Dam olish',  cls: 'mood-happy' }
 };
 
 const DEFAULT_STUDY_APPS = [
@@ -192,12 +192,66 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
+const DRAGON_ANIM_CLASSES = ['anim-idle','anim-happy','anim-focus','anim-strict','anim-thinking','anim-sleep','anim-spin','anim-dash','anim-dance','anim-listen'];
+
+function spawnDragonParticles(kind = 'star', count = 7) {
+  const host = document.getElementById('dragonParticles');
+  if (!host) return;
+  const sets = {
+    star: ['✦', '✨', '⭐', '💫'],
+    focus: ['⚡', '✦', '🔷', '✨'],
+    fire: ['🔥', '💢', '⚡', '✦'],
+    sleep: ['💤', '🌙', '✨'],
+    dance: ['🎉', '🌟', '✨', '💫', '⭐'],
+    think: ['🔮', '✦', '💫']
+  };
+  const pool = sets[kind] || sets.star;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'd-particle';
+    el.textContent = pool[i % pool.length];
+    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+    const dist = 42 + Math.random() * 44;
+    el.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+    el.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 22)}px`);
+    el.style.setProperty('--rot', `${Math.round(Math.random() * 240 - 120)}deg`);
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+}
+
+function playDragonAnim(animName, particleKind = null, revertToIdleMs = 0) {
+  const stage = document.getElementById('companionStage');
+  if (!stage) return;
+  stage.classList.remove(...DRAGON_ANIM_CLASSES);
+  void stage.offsetWidth;
+  stage.classList.add(`anim-${animName}`);
+  if (particleKind) spawnDragonParticles(particleKind, animName === 'dance' ? 12 : 7);
+  clearTimeout(playDragonAnim._t);
+  if (revertToIdleMs > 0) {
+    playDragonAnim._t = setTimeout(() => {
+      stage.classList.remove(...DRAGON_ANIM_CLASSES);
+      stage.classList.add(focus.running ? 'anim-focus' : 'anim-idle');
+    }, revertToIdleMs);
+  }
+}
+
 function setMood(moodKey) {
   if (!MOODS[moodKey]) moodKey = 'default';
   state.mood = moodKey;
   document.getElementById('companionTag').textContent = MOODS[moodKey].label;
   const aura = document.getElementById('companionAura');
   aura.className = 'companion-aura ' + (MOODS[moodKey].cls || '');
+  const moodAnimMap = {
+    default:  ['idle', null, 0],
+    focused:  ['focus', 'focus', 0],
+    happy:    ['happy', 'star', 1600],
+    strict:   ['strict', 'fire', 1300],
+    thinking: ['thinking', 'think', 0],
+    relaxed:  ['sleep', 'sleep', 0]
+  };
+  const [aName, pKind, rev] = moodAnimMap[moodKey] || ['idle', null, 0];
+  playDragonAnim(aName, pKind, rev);
   saveState();
 }
 
@@ -420,7 +474,7 @@ function renderChat() {
     }
     return `
       <div class="msg-row alya">
-        <img src="./assets/dragon-avatar.webp" alt="Star Dragon" class="msg-avatar" />
+        <img src="./assets/dragon-avatar.webp" alt="Liquid Core" class="msg-avatar" />
         <div class="msg-bubble">${escapeHtml(m.text)}</div>
       </div>
       ${actionHtml}
@@ -686,6 +740,9 @@ function updateFocusUI() {
 
   document.getElementById('focusDigits').textContent = str;
   document.getElementById('hudTimerText').textContent = str;
+  if (isNativeAndroid() && typeof window.AndroidFocus.updateFloatingTimer === 'function') {
+    try { window.AndroidFocus.updateFloatingTimer(str, focus.taskTitle || 'Liquid Core'); } catch {}
+  }
   document.getElementById('hudTimerBtn').classList.toggle('running', focus.running);
 
   const progress = 1 - focus.remaining / Math.max(1, focus.total);
@@ -899,6 +956,7 @@ function completeFocusSession() {
     awardXp(xpGain, completedTaskId ? `100% Bajarildi: ${completedTitle}` : 'Fokus sessiyasi yakunlandi!');
     const stats = computeStats();
     if (stats.totalTasks > 0 && stats.donePct >= 100) {
+      playDragonAnim('dance', 'dance', 3500);
       pushMessage(
         'alya',
         `🏆 100% BARCHA MASHQLAR TUGADI! Qulf to'liq ochildi — endi bemalol dam olishingiz va ilovadan chiqishingiz mumkin!`,
@@ -1187,7 +1245,7 @@ async function sendUserMessage(rawText) {
     setMood('thinking');
     const stats = computeStats();
     const pending = state.tasks.filter(t => getTaskPct(t) < 100).map(t => `${t.title} (${PRIO_META[t.priority].short}, ${getTaskPct(t)}%)`).join('; ') || 'yoq';
-    const sys = `You are Star Dragon, a sharp, loyal, supportive AI study companion inside FocusMate.
+    const sys = `You are Liquid Core, a sharp, loyal, supportive AI study companion inside FocusMate.
 Reply concisely in Uzbek (2-3 short sentences).
 Study track: ${state.studyTrack}. Level ${getLevelInfo(state.xp).level}, ${state.xp} XP, ${state.streak}-day streak.
 Today's task completion: ${stats.donePct}% done, ${stats.remainPct}% remaining. Strict Lock is ${state.strictLock ? 'ON' : 'OFF'}. Pending tasks: ${pending}.
@@ -1369,18 +1427,55 @@ document.getElementById('addStudyAppForm').addEventListener('submit', (e) => {
 });
 
 const DRAGON_TAPS = [
-  { mood: 'default', text: "✨ Qattiq Qulf bilan 100% ga yetkazamiz!" },
-  { mood: 'focused', text: "⚡ Faqat ruxsat etilgan dars ilovalaridan foydalaning!" },
-  { mood: 'happy', text: "🌟 Barcha mashqlar tugasa dam olish ochiladi!" },
-  { mood: 'strict', text: "🔥 Chalg'imang — chiqib ketsangiz qulf qaytaradi!" }
+  { anim: 'spin',   p: 'star',  text: "🌀 Sehrli aylanish! Maqsadga qarab oldinga!" },
+  { anim: 'dash',   p: 'focus', text: "⚡ Tezkor parvoz! 25 daqiqa fokus boshlaymizmi?" },
+  { anim: 'dance',  p: 'dance', text: "🎉 G'alaba raqsi! Har bir vazifa 100% bo'ladi!" },
+  { anim: 'happy',  p: 'star',  text: "🌟 Barakalla, energiyangiz zo'r!" },
+  { anim: 'strict', p: 'fire',  text: "🔥 Chalg'imang — diqqatni jamlang!" },
+  { anim: 'sleep',  p: 'sleep', text: "💤 Charchasangiz 5 daqiqa dam olish mumkin..." }
 ];
 let tapIdx = 0;
 document.getElementById('companionStage').addEventListener('click', () => {
   const item = DRAGON_TAPS[tapIdx % DRAGON_TAPS.length];
   tapIdx++;
-  setMood(item.mood);
+  playDragonAnim(item.anim, item.p, 1900);
   showToast(item.text);
 });
+
+/* Floating Dragon Overlay Toggle (Android System-Wide Bubble) */
+function syncFloatingBtnUI() {
+  const btn = document.getElementById('floatingDragonBtn');
+  if (!btn) return;
+  let active = false;
+  if (isNativeAndroid() && typeof window.AndroidFocus.isFloatingDragonActive === 'function') {
+    try { active = window.AndroidFocus.isFloatingDragonActive(); } catch {}
+  }
+  btn.classList.toggle('active', active);
+  btn.textContent = active ? '🫧 Suzmoqda ✓' : '🫧 Suzuvchi';
+}
+
+document.getElementById('floatingDragonBtn').addEventListener('click', () => {
+  if (isNativeAndroid() && typeof window.AndroidFocus.setFloatingDragon === 'function') {
+    const currentlyOn = window.AndroidFocus.isFloatingDragonActive();
+    const ok = window.AndroidFocus.setFloatingDragon(!currentlyOn, formatClock(focus.remaining), focus.taskTitle || 'Liquid Core');
+    if (!currentlyOn && !ok) {
+      showToast('Avval "Ustidan chiqish" ruxsatini yoqing!');
+      return;
+    }
+    playDragonAnim(!currentlyOn ? 'dash' : 'idle', 'star', 1200);
+    setTimeout(syncFloatingBtnUI, 250);
+    showToast(!currentlyOn ? '🫧 Liquid Core endi barcha ilovalar ustida suzadi!' : 'Suzuvchi Liquid Core yopildi');
+  } else {
+    playDragonAnim('spin', 'star', 1100);
+    showToast("🫧 Boshqa ilovalar ustida suzish uchun FocusMate.apk ni o'rnating!");
+  }
+});
+
+// Trigger Voice Input directly when user taps Gemini Live on Floating Dragon Overlay
+window.startVoiceFromNative = function () {
+  playDragonAnim('listen', 'focus', 0);
+  document.getElementById('voiceBtn').click();
+};
 
 document.getElementById('hudLevelBtn').addEventListener('click', () => { renderStatsDrawer(); document.getElementById('statsDrawer').hidden = false; });
 document.getElementById('hudTimerBtn').addEventListener('click', () => openFocusMode());
@@ -1510,10 +1605,10 @@ document.getElementById('voiceBtn').addEventListener('click', () => {
   const rec = new SR();
   rec.lang = 'uz-UZ';
   const btn = document.getElementById('voiceBtn');
-  btn.classList.add('listening');
+  btn.classList.add('listening'); playDragonAnim('listen', 'focus', 0);
   rec.onresult = (ev) => { document.getElementById('chatInput').value = ev.results[0][0].transcript; btn.classList.remove('listening'); };
   rec.onerror = () => btn.classList.remove('listening');
-  rec.onend = () => btn.classList.remove('listening');
+  rec.onend = () => { btn.classList.remove('listening'); playDragonAnim(focus.running ? 'focus' : 'idle', null, 0); };
   rec.start();
 });
 
@@ -1537,6 +1632,7 @@ function initApp() {
   renderStatsDrawer();
   updateFocusUI();
   syncActiveTimerOnLoad();
+  syncFloatingBtnUI();
 }
 
 initApp();

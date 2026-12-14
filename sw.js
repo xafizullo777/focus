@@ -1,4 +1,4 @@
-const CACHE = 'focusmate-v15';
+const CACHE = 'focusmate-v17';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon.svg',
@@ -25,7 +25,6 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   const isCodeOrPage = e.request.mode === 'navigate' || /\.(html|css|js)$/i.test(url.pathname) || url.pathname === '/';
 
-  // Network-First for HTML/CSS/JS so `bash update.sh` always reflects immediately!
   if (isCodeOrPage) {
     e.respondWith(
       fetch(e.request)
@@ -39,8 +38,5 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Cache-First for heavy images/icons
-  e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request))
-  );
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
 });

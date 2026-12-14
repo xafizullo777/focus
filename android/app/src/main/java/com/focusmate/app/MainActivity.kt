@@ -103,6 +103,14 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+        if (intent.getBooleanExtra(FloatingDragonService.EXTRA_OPEN_VOICE, false)) {
+            webView.postDelayed({
+                webView.evaluateJavascript(
+                    "window.startVoiceFromNative && window.startVoiceFromNative()",
+                    null
+                )
+            }, 350L)
+        }
     }
 
     private fun restoreSavedAllowedApps() {
@@ -218,6 +226,35 @@ class MainActivity : AppCompatActivity() {
                 stopService(svcIntent)
             }
         }
+
+        @JavascriptInterface
+        fun setFloatingDragon(enabled: Boolean, timerText: String, taskTitle: String): Boolean {
+            if (enabled && !Settings.canDrawOverlays(this@MainActivity)) {
+                requestOverlayPermission()
+                return false
+            }
+            FloatingDragonService.timerText = timerText.ifBlank { "25:00" }
+            FloatingDragonService.taskTitle = taskTitle.ifBlank { "Liquid Core" }
+            val svcIntent = Intent(this@MainActivity, FloatingDragonService::class.java)
+            if (enabled) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(svcIntent)
+                } else {
+                    startService(svcIntent)
+                }
+            } else {
+                stopService(svcIntent)
+            }
+            return true
+        }
+
+        @JavascriptInterface
+        fun updateFloatingTimer(timerText: String, taskTitle: String) {
+            FloatingDragonService.updateLiveLabel(timerText, taskTitle)
+        }
+
+        @JavascriptInterface
+        fun isFloatingDragonActive(): Boolean = FloatingDragonService.isRunning
 
         @JavascriptInterface
         fun hasUsagePermission(): Boolean {
