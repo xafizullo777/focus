@@ -1,12 +1,12 @@
-const CACHE = 'focusmate-v17';
+const CACHE = 'focusmate-v18';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon.svg',
   './assets/bg-cyber.webp',
   './assets/bg-lofi.webp',
   './assets/bg-aurora.webp',
-  './assets/dragon-companion.webp',
-  './assets/dragon-avatar.webp'
+  './assets/dragon-companion.webp?v=1.8',
+  './assets/dragon-avatar.webp?v=1.8'
 ];
 
 self.addEventListener('install', (e) => {

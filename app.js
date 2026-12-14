@@ -474,7 +474,7 @@ function renderChat() {
     }
     return `
       <div class="msg-row alya">
-        <img src="./assets/dragon-avatar.webp" alt="Liquid Core" class="msg-avatar" />
+        <img src="./assets/dragon-avatar.webp?v=1.8" alt="Liquid Core" class="msg-avatar" />
         <div class="msg-bubble">${escapeHtml(m.text)}</div>
       </div>
       ${actionHtml}
@@ -1256,7 +1256,7 @@ If suggesting a timer, append [FOCUS:25] (or 15, 50, 5). If user asks to add a t
     const box = document.getElementById('chatMessages');
     const typing = document.createElement('div');
     typing.className = 'msg-row alya';
-    typing.innerHTML = `<img src="./assets/dragon-avatar.webp" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
+    typing.innerHTML = `<img src="./assets/dragon-avatar.webp?v=1.8" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
 
@@ -1435,7 +1435,8 @@ const DRAGON_TAPS = [
   { anim: 'sleep',  p: 'sleep', text: "💤 Charchasangiz 5 daqiqa dam olish mumkin..." }
 ];
 let tapIdx = 0;
-document.getElementById('companionStage').addEventListener('click', () => {
+document.getElementById('companionStage').addEventListener('click', (e) => {
+  if (e.currentTarget.dataset.wasDragged) return;
   const item = DRAGON_TAPS[tapIdx % DRAGON_TAPS.length];
   tapIdx++;
   playDragonAnim(item.anim, item.p, 1900);
@@ -1455,21 +1456,69 @@ function syncFloatingBtnUI() {
 }
 
 document.getElementById('floatingDragonBtn').addEventListener('click', () => {
-  if (isNativeAndroid() && typeof window.AndroidFocus.setFloatingDragon === 'function') {
+  if (isNativeAndroid()) {
+    if (typeof window.AndroidFocus.setFloatingDragon !== 'function') {
+      playDragonAnim('strict', 'fire', 1200);
+      showToast("⚠️ Eski APK (v1.5)! GitHub Actions'dan yangi v1.8 FocusMate.apk ni o'rnating.");
+      return;
+    }
     const currentlyOn = window.AndroidFocus.isFloatingDragonActive();
     const ok = window.AndroidFocus.setFloatingDragon(!currentlyOn, formatClock(focus.remaining), focus.taskTitle || 'Liquid Core');
     if (!currentlyOn && !ok) {
-      showToast('Avval "Ustidan chiqish" ruxsatini yoqing!');
+      showToast('Ruxsat bering: FocusMate → "Ustidan chiqish" ni yoqing!');
       return;
     }
-    playDragonAnim(!currentlyOn ? 'dash' : 'idle', 'star', 1200);
+    playDragonAnim(!currentlyOn ? 'dash' : 'star', 'star', 1200);
     setTimeout(syncFloatingBtnUI, 250);
-    showToast(!currentlyOn ? '🫧 Liquid Core endi barcha ilovalar ustida suzadi!' : 'Suzuvchi Liquid Core yopildi');
+    showToast(!currentlyOn ? '🫧 Liquid Core endi barcha ilovalar ustida suzadi!' : 'Suzuvchi oyna yopildi');
   } else {
     playDragonAnim('spin', 'star', 1100);
-    showToast("🫧 Boshqa ilovalar ustida suzish uchun FocusMate.apk ni o'rnating!");
+    showToast("🫧 Boshqa ilovalar ustida suzish uchun FocusMate.apk (v1.8) ni o'rnating!");
   }
 });
+
+/* Smooth touch-drag for Liquid Core inside the app */
+(function initInAppCoreDrag() {
+  const stage = document.getElementById('companionStage');
+  const app = document.getElementById('appStage');
+  if (!stage || !app) return;
+  let dragging = false, moved = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
+
+  stage.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    moved = false;
+    const rect = stage.getBoundingClientRect();
+    const appRect = app.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    initLeft = rect.left - appRect.left;
+    initTop = rect.top - appRect.top;
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+      moved = true;
+      stage.dataset.wasDragged = '1';
+      const maxX = app.clientWidth - stage.offsetWidth - 6;
+      const maxY = app.clientHeight - stage.offsetHeight - 80;
+      const nx = Math.max(6, Math.min(maxX, initLeft + dx));
+      const ny = Math.max(64, Math.min(maxY, initTop + dy));
+      stage.style.right = 'auto';
+      stage.style.bottom = 'auto';
+      stage.style.left = nx + 'px';
+      stage.style.top = ny + 'px';
+    }
+  });
+
+  stage.addEventListener('pointerup', () => {
+    dragging = false;
+    if (moved) setTimeout(() => { stage.dataset.wasDragged = ''; }, 80);
+  });
+})();
 
 // Trigger Voice Input directly when user taps Gemini Live on Floating Dragon Overlay
 window.startVoiceFromNative = function () {
