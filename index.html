@@ -1,776 +1,273 @@
 <!DOCTYPE html>
-<html lang="uz" data-theme="dark" data-accent="purple">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FocusWeek — Weekly Planner &amp; Habit Tracker</title>
-  <meta name="description" content="Minimalist weekly task planner, Pomodoro focus timer, habit tracker, streak heatmap, and analytics." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Alya Focus — Shaxsiy O'qish Yordamchisi</title>
+  <meta name="description" content="Anime visual-novel va shisha effektli shaxsiy o'qish yordamchisi, Deep Focus Pomodoro rejimi va jonli AI suhbat." />
   <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/alya-avatar.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.3" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=1.0" />
 </head>
 <body>
-  <div class="bg-wallpaper" id="bgWallpaper" aria-hidden="true"></div>
-  <div class="app-shell">
-    <!-- Top Desktop / Mobile Header -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <a href="#tasks" class="brand" data-view="tasks">
-          <span class="brand-icon" aria-hidden="true">
-            <svg class="duotone-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="url(#fwShieldGrad)" opacity="0.32"/>
-              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" stroke="#A78BFA" stroke-width="1.8"/>
-              <path d="M9 11.5L11.2 13.7L15.5 9.2" stroke="#FFB86B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <defs><linearGradient id="fwShieldGrad" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#7857E8"/><stop offset="1" stop-color="#FFB86B"/></linearGradient></defs>
-            </svg>
-          </span>
-          <span class="brand-name">FocusWeek</span>
-        </a>
+  <div class="app-stage" id="appStage">
+    <!-- Full-Bleed Visual Novel Alya Scene Layer (6 Crossfading Emotions) -->
+    <div class="vn-scene" id="vnScene" aria-label="Alya">
+      <img src="./assets/alya-default.webp" alt="Alya" class="vn-sprite active" data-mood="default" />
+      <img src="./assets/alya-focused.webp" alt="Alya Focused" class="vn-sprite" data-mood="focused" />
+      <img src="./assets/alya-happy.webp" alt="Alya Happy" class="vn-sprite" data-mood="happy" />
+      <img src="./assets/alya-strict.webp" alt="Alya Strict" class="vn-sprite" data-mood="strict" />
+      <img src="./assets/alya-thinking.webp" alt="Alya Thinking" class="vn-sprite" data-mood="thinking" />
+      <img src="./assets/alya-relaxed.webp" alt="Alya Relaxed" class="vn-sprite" data-mood="relaxed" />
+      <div class="vn-vignette"></div>
+    </div>
 
-        <nav class="desktop-nav" aria-label="Main navigation">
-          <button class="nav-tab active" data-view="overview" data-i18n="nav_overview">Umumiy</button>
-          <button class="nav-tab" data-view="tasks" data-i18n="nav_tasks">Vazifalar</button>
-          <button class="nav-tab" data-view="habits" data-i18n="nav_habits">Odatlar</button>
-          <button class="nav-tab" data-view="analytics" data-i18n="nav_analytics">Statistika</button>
-          <button class="nav-tab" data-view="settings" data-i18n="nav_settings">Sozlamalar</button>
-        </nav>
+    <!-- Top Floating RPG HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <div class="hud-level-box" id="hudLevelBtn" role="button" tabindex="0" title="Daraja va XP">
+          <div class="hud-level-top">
+            <span class="hud-star">★</span>
+            <span id="hudLevelText">Lv.1</span>
+            <span class="hud-dot">•</span>
+            <span id="hudXpText">0 XP</span>
+          </div>
+          <div class="hud-xp-track">
+            <div class="hud-xp-fill" id="hudXpFill" style="width:12%"></div>
+          </div>
+        </div>
+        <div class="hud-pill streak-pill" id="hudStreakPill" title="Kunlik seriya">
+          <span>🔥</span>
+          <span id="hudStreakText">1 kun</span>
+        </div>
       </div>
 
-      <div class="topbar-right">
-        <button class="timer-pill-btn" id="openPomodoroBtn" title="Deep Focus Timer">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5"></path><path d="M9 2h6"></path></svg>
-          <span id="topbarTimerText">25:00</span>
+      <div class="hud-right">
+        <button type="button" class="hud-pill timer-pill" id="hudTimerBtn" title="Deep Focus Rejimi">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+          <span id="hudTimerText">25:00</span>
         </button>
-
-        <button class="xp-pill-btn" id="topbarXpBtn" data-view-jump="overview" title="Level & XP"><span id="topbarLevelText">Lv.1</span> • <span id="topbarXpText">0 XP</span></button>
-        <button class="ai-orb-btn" id="openAiBtn" title="Alya AI Assistant" aria-label="Alya AI Assistant">
-          <span class="ai-orb-core"></span>
-          <span class="ai-orb-label">AI</span>
-        </button>
-        <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026</div>
-
-        <button class="lang-pill-btn" id="langQuickToggle" title="Switch Language">UZ</button>
-
-        <button class="icon-btn" id="themeQuickToggle" title="Toggle Dark/Light theme" aria-label="Toggle theme">
-          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
-        <button class="avatar-btn" id="avatarBtn" data-view-jump="settings" title="Settings">XM</button>
       </div>
     </header>
 
-    <!-- Main Dynamic Content -->
-    <main class="main-content" id="mainContent">
-      <!-- OVERVIEW / DASHBOARD VIEW -->
-      <section class="view active" id="view-overview">
-        <div class="page-header overview-compact-header">
-          <div>
-            <h1 class="page-title" data-i18n="overview_title">Haftalik ko'rinish</h1>
-            <p class="page-subtitle" data-i18n="overview_sub">Haftalik bajarilish darajasi, fokus vaqti va asosiy maqsadlar</p>
-          </div>
-          <div class="stat-pills" id="overviewStatPills"></div>
-        </div>
-
-        <!-- 1. Cinematic Frosted Mentor Banner Card (Matches Mockup 1-to-1) -->
-        <article class="mentor-banner-card" id="mentorBannerCard">
-          <img src="./assets/mentor-banner.webp?v=2.3" alt="Mentor" class="mentor-banner-bg" />
-          <div class="mentor-banner-overlay"></div>
-          <div class="mentor-banner-top-row">
-            <span class="xp-rank-tag" id="overviewRankTag">Lv.1 • Novice Planner</span>
-            <span class="mentor-glass-pill">Alya • Mentor</span>
-          </div>
-          <div class="mentor-banner-content">
-            <div class="mentor-banner-spacer"></div>
-            <button type="button" class="mentor-speech-bubble" id="mentorBubbleBtn" title="AI Mentor bilan suhbat">
-              <p class="mentor-bubble-text" id="mentorGreetingText">"Bugun ham diqqatni jamlaymiz, tayyormisiz?"</p>
-              <span class="mentor-bubble-cta">✨ AI suhbat →</span>
-            </button>
-          </div>
-          <div class="mentor-banner-xp">
-            <div class="xp-bar-labels">
-              <span id="overviewXpLabel">0 / 150 XP</span>
-              <span id="overviewXpPct">0%</span>
-            </div>
-            <div class="progress-bar-track"><div class="progress-bar-fill" id="overviewXpFill" style="width:0%"></div></div>
-          </div>
-        </article>
-
-        <!-- 2. Main Frosted Bento Grid -->
-        <div class="overview-grid v22-bento-grid">
-          <!-- Haftalik natija + 5 kunlik seriya (Side-by-side Ring + Day Stepper) -->
-          <article class="surface-card overview-ring-card v22-ring-streak-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <svg class="duotone-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="5" width="18" height="16" rx="3" fill="currentColor" opacity="0.2" stroke="#A78BFA" stroke-width="1.8"></rect>
-                  <path d="M8 3v4M16 3v4M3 10h18" stroke="#FFB86B" stroke-width="1.8" stroke-linecap="round"></path>
-                </svg>
-                <h2 data-i18n="weekly_completion">Haftalik natija</h2>
-              </div>
-              <span class="muted-label" id="overviewWeekLabel">Dec 14 – Dec 20</span>
-            </div>
-            <div class="ring-streak-split">
-              <div class="big-ring-wrap glowing-ring" id="overviewBigRing"></div>
-              <div class="streak-side-col">
-                <div class="streak-headline">
-                  <span class="streak-fire" aria-hidden="true">🔥</span>
-                  <span id="overviewStreakTag">5 kunlik seriya</span>
-                </div>
-                <div class="streak-stepper" id="overviewStreakStepper"></div>
-                <p class="muted-label streak-sub-caption" id="overviewTasksDoneText">0 / 0</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Bugungi vazifalar + Full-Width Frosted Glass '+ Vazifa qo'shish' Button -->
-          <article class="surface-card overview-today-card v22-today-card">
-            <div class="card-head">
-              <h2 data-i18n="todays_tasks">Bugungi vazifalar</h2>
-              <button class="btn-ghost-sm" data-view-jump="tasks" data-i18n="open_board">Doskani ochish →</button>
-            </div>
-            <div class="overview-today-list v22-checklist" id="overviewTodayList"></div>
-            <button type="button" class="glass-add-btn" id="overviewAddTaskBtn">
-              <span>+</span> <span data-i18n="add_task">Vazifa qo'shish</span>
-            </button>
-          </article>
-
-          <!-- Alya AI Assistant Bento Card -->
-          <article class="surface-card overview-ai-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <span class="mini-orb" aria-hidden="true"></span>
-                <h2 data-i18n="ai_assistant_title">Alya AI Assistant</h2>
-              </div>
-              <button class="btn-ghost-sm" id="openAiFromCardBtn" data-i18n="open_chat">Suhbat →</button>
-            </div>
-            <div class="ai-bento-body">
-              <div class="ai-orb-visual" id="overviewAiOrbBtn" role="button" tabindex="0" aria-label="Open Alya AI">
-                <div class="ai-orb-ring"></div>
-                <div class="ai-orb-sphere"></div>
-              </div>
-              <p class="muted-label ai-bento-hint" data-i18n="ai_bento_hint">Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang</p>
-              <div class="ai-chip-row">
-                <button type="button" class="ai-chip-btn" data-ai-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
-                <button type="button" class="ai-chip-btn" data-ai-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
-                <button type="button" class="ai-chip-btn" data-ai-prompt="Vazifa qo'sh: 25 daqiqa chuqur o'qish">➕ Tez vazifa</button>
-              </div>
-              <form class="ai-inline-form" id="overviewAiForm">
-                <input type="text" id="overviewAiInput" class="text-input" placeholder="Alya AI ga yozing..." autocomplete="off" />
-                <button type="submit" class="btn-primary ai-send-btn" aria-label="Send">→</button>
-              </form>
-            </div>
-          </article>
-
-          <!-- Kunlik topshiriqlar (Daily Quests) -->
-          <article class="surface-card overview-quests-card">
-            <div class="card-head">
-              <h2 data-i18n="daily_quests">Kunlik topshiriqlar</h2>
-              <span class="muted-label">RPG XP</span>
-            </div>
-            <div class="quests-mini-list" id="overviewQuestsList"></div>
-          </article>
-
-          <!-- Haftalik faollik -->
-          <article class="surface-card overview-activity-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <svg class="duotone-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                <h2 data-i18n="weekly_activity">Haftalik faollik</h2>
-              </div>
-              <span class="muted-label" data-i18n="daily_completion_pct">Kunlik bajarilish %</span>
-            </div>
-            <div class="bar-chart" id="overviewBarChart"></div>
-          </article>
-
-          <!-- Haftalik asosiy maqsad -->
-          <article class="surface-card overview-focus-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <svg class="duotone-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB86B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                <h2 data-i18n="weekly_focus">Haftalik asosiy maqsad</h2>
-              </div>
-              <button class="btn-ghost-sm" id="editFocusBtn" data-i18n="edit">Tahrirlash</button>
-            </div>
-            <div class="focus-goal-title" id="weeklyFocusTitle">Launch UI Redesign</div>
-            <div class="focus-badge" id="weeklyFocusBadge">4 / 5</div>
-            <ul class="objectives-list" id="weeklyObjectivesList"></ul>
-          </article>
-
-          <!-- Yutuqlar (Badges) -->
-          <article class="surface-card overview-ach-card">
-            <div class="card-head">
-              <h2 data-i18n="achievements_title">Yutuqlar (Badges)</h2>
-              <span class="muted-label" id="achCountLabel">0 / 5</span>
-            </div>
-            <div class="ach-grid" id="overviewAchGrid"></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- TASKS / WEEKLY PLANNER VIEW -->
-      <section class="view" id="view-tasks">
-        <div class="tasks-toolbar">
-          <div class="week-nav">
-            <button class="icon-square-btn" id="prevWeekBtn" aria-label="Previous week">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </button>
-            <h1 class="week-range-title" id="weekRangeTitle">Dec 14 - Dec 20, 2026</h1>
-            <button class="icon-square-btn" id="nextWeekBtn" aria-label="Next week">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </button>
-            <button class="btn-outline-sm" id="todayBtn" data-i18n="today">Bugun</button>
-          </div>
-
-          <div class="tasks-controls">
-            <div class="filter-group" role="tablist" aria-label="Task filters">
-              <button class="filter-pill active" data-filter="all" data-i18n="filter_all">Barchasi</button>
-              <button class="filter-pill" data-filter="High" data-i18n="filter_high">Muhim</button>
-              <button class="filter-pill" data-filter="completed" data-i18n="filter_done">Bajarilgan</button>
-            </div>
-
-            <div class="search-wrap">
-              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="search" id="taskSearchInput" class="search-input" placeholder="Vazifa qidirish..." aria-label="Search tasks" />
-            </div>
-
-            <button class="btn-primary" id="addTaskBtn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span data-i18n="add_task">Vazifa qo'shish</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Mobile Day Switcher -->
-        <div class="mobile-day-bar" id="mobileDayBar"></div>
-
-        <!-- Desktop Columns + Weekend Drawer -->
-        <div class="planner-layout">
-          <div class="days-grid" id="daysGrid"></div>
-          <button class="weekend-rail" id="weekendRailBtn" aria-label="Toggle Friday to Sunday">
-            <span class="rail-label" id="weekendRailLabel">Jum – Yak</span>
-            <span class="rail-arrow">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </span>
-          </button>
-        </div>
-      </section>
-
-      <!-- HABITS & TEMPLATES VIEW -->
-      <section class="view" id="view-habits">
-        <div class="page-header">
-          <div>
-            <h1 class="page-title" data-i18n="habits_title">Odatlar va Shablonlar</h1>
-            <p class="page-subtitle" data-i18n="habits_sub">Kunlik odatlarni kuzating va tayyor haftalik rejimlarni qo'llang</p>
-          </div>
-          <div class="stat-pills" id="habitsStatPills"></div>
-        </div>
-
-        <article class="surface-card habit-tracker-card">
-          <div class="card-head wrap-head">
-            <div class="card-head-title">
-              <span class="section-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><path d="M9 14l2 2 4-4"></path></svg>
-              </span>
-              <div>
-                <h2 data-i18n="habit_tracker">Odatlar jadvali</h2>
-                <p class="muted-label" data-i18n="habit_tracker_sub">Haftalik bajarilish holati</p>
-              </div>
-            </div>
-            <div class="habit-head-actions">
-              <span class="progress-summary-pill" id="habitTotalBadge"></span>
-              <button class="btn-outline-sm" id="addHabitBtn" data-i18n="new_habit">+ Yangi odat</button>
-            </div>
-          </div>
-
-          <div class="habit-table-wrap">
-            <table class="habit-table">
-              <thead>
-                <tr id="habitTableHeader"></tr>
-              </thead>
-              <tbody id="habitTableBody"></tbody>
-            </table>
-          </div>
-
-          <!-- Mobile Habit Cards -->
-          <div class="mobile-habits-list" id="mobileHabitsList"></div>
-        </article>
-
-        <div class="habits-bottom-grid">
-          <article class="surface-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <span class="section-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="22" x2="9" y2="10"></line></svg>
-                </span>
-                <div>
-                  <h2 data-i18n="weekly_templates">Haftalik shablonlar</h2>
-                  <p class="muted-label" data-i18n="templates_sub">Qayta ishlatiladigan tayyor rejalar</p>
-                </div>
-              </div>
-              <button class="btn-ghost-sm" id="createTemplateBtn" data-i18n="create_btn">+ Yaratish</button>
-            </div>
-            <div class="templates-grid" id="templatesGrid"></div>
-          </article>
-
-          <article class="surface-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <span class="section-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                </span>
-                <div>
-                  <h2 data-i18n="past_archive">O'tgan haftalar arxivi</h2>
-                  <p class="muted-label" data-i18n="archive_sub">Avvalgi haftalik natijalar</p>
-                </div>
-              </div>
-              <button class="btn-ghost-sm" id="archiveCurrentWeekBtn" data-i18n="save_current">Hozirgisini saqlash</button>
-            </div>
-            <div class="archive-list" id="archiveList"></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- ANALYTICS VIEW -->
-      <section class="view" id="view-analytics">
-        <div class="page-header">
-          <div>
-            <h1 class="page-title" data-i18n="analytics_title">Statistika va Streak</h1>
-            <p class="page-subtitle" data-i18n="analytics_sub">Barqarorlik, fokus vaqti va 12 haftalik faollik xaritasi</p>
-          </div>
-        </div>
-
-        <div class="analytics-grid">
-          <article class="surface-card analytics-kpi-card">
-            <span class="muted-label" data-i18n="weekly_consistency">Haftalik barqarorlik</span>
-            <div class="kpi-row">
-              <strong class="kpi-value" id="analyticsConsistencyVal">92%</strong>
-              <span class="kpi-delta positive" id="analyticsFocusTotal">0 min fokus</span>
-            </div>
-            <div class="sparkline-wrap" id="analyticsSparkline"></div>
-          </article>
-
-          <article class="surface-card">
-            <div class="card-head">
-              <h2 data-i18n="completion_by_priority">Muhimlik bo'yicha natija</h2>
-              <span class="muted-label" data-i18n="this_week">Shu hafta</span>
-            </div>
-            <div class="priority-bars" id="analyticsPriorityBars"></div>
-          </article>
-
-          <article class="surface-card full-span">
-            <div class="card-head wrap-head">
-              <div>
-                <h2 data-i18n="heatmap_title">12 haftalik faollik xaritasi (Streak Heatmap)</h2>
-                <p class="muted-label" data-i18n="heatmap_sub">Har bir katakcha kunlik vazifa va odatlar faolligini ko'rsatadi</p>
-              </div>
-              <div class="heatmap-legend">
-                <span class="muted-label" data-i18n="less">Kam</span>
-                <span class="hm-cell lvl-0"></span>
-                <span class="hm-cell lvl-1"></span>
-                <span class="hm-cell lvl-2"></span>
-                <span class="hm-cell lvl-3"></span>
-                <span class="hm-cell lvl-4"></span>
-                <span class="muted-label" data-i18n="more">Ko'p</span>
-              </div>
-            </div>
-            <div class="heatmap-scroll">
-              <div class="heatmap-grid" id="analyticsHeatmap"></div>
-            </div>
-          </article>
-
-          <article class="surface-card full-span">
-            <div class="card-head">
-              <h2 data-i18n="day_by_day">Kunlik samaradorlik</h2>
-              <span class="muted-label" data-i18n="completed_vs_planned">Bajarilgan / Rejalashtirilgan</span>
-            </div>
-            <div class="daily-perf-grid" id="analyticsDailyGrid"></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- SETTINGS VIEW -->
-      <section class="view" id="view-settings">
-        <div class="page-header">
-          <div>
-            <h1 class="page-title" data-i18n="settings_title">Sozlamalar</h1>
-            <p class="page-subtitle" data-i18n="settings_sub">Dizayn, til, ilovani o'rnatish va ma'lumotlarni zaxiralash</p>
-          </div>
-        </div>
-
-        <div class="settings-grid">
-          <article class="surface-card">
-            <h2 class="settings-section-title" data-i18n="appearance">Ko'rinish va Til</h2>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="language_label">Interfeys tili</div>
-                <div class="muted-label" data-i18n="language_sub">O'zbekcha va Inglizcha o'rtasida almashish</div>
-              </div>
-              <div class="segmented-control">
-                <button class="seg-btn active" data-set-lang="uz">O'zbek</button>
-                <button class="seg-btn" data-set-lang="en">English</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="color_mode">Rang rejimi</div>
-                <div class="muted-label" data-i18n="color_mode_sub">Tungi (Dark) yoki Kunduzgi (Light) ko'rinish</div>
-              </div>
-              <div class="segmented-control">
-                <button class="seg-btn active" data-set-theme="dark">Dark</button>
-                <button class="seg-btn" data-set-theme="light">Light</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="accent_color">Asosiy rang</div>
-                <div class="muted-label" data-i18n="accent_color_sub">Saytning asosiy aksent rangini tanlang</div>
-              </div>
-              <div class="accent-picker">
-                <button class="accent-swatch active" data-set-accent="purple">
-                  <span class="swatch-dot" style="background:#7857E8"></span> Purple
-                </button>
-                <button class="accent-swatch" data-set-accent="blue">
-                  <span class="swatch-dot" style="background:#3b82f6"></span> Blue
-                </button>
-                <button class="accent-swatch" data-set-accent="cyan">
-                  <span class="swatch-dot" style="background:#06b6d4"></span> Cyan
-                </button>
-                <button class="accent-swatch" data-set-accent="sage">
-                  <span class="swatch-dot" style="background:#a3c98c"></span> Sage
-                </button>
-                <button class="accent-swatch" data-set-accent="rose">
-                  <span class="swatch-dot" style="background:#f299a7"></span> Rose
-                </button>
-              </div>
-            </div>
-            <div class="setting-row wallpaper-setting-row">
-              <div style="width:100%;">
-                <div class="setting-label" data-i18n="wallpaper_label">Orqa fon rasmi</div>
-                <div class="muted-label" data-i18n="wallpaper_sub">Minimalist ko'k orqa fonlardan birini tanlang</div>
-              </div>
-              <div class="wallpaper-grid">
-                <button class="wallpaper-card active" data-set-wallpaper="sapphire">
-                  <span class="wp-thumb" style="background-image:url('./assets/bg-sapphire.webp')"></span>
-                  <span class="wp-name">Sapphire Silk</span>
-                </button>
-                <button class="wallpaper-card" data-set-wallpaper="obsidian">
-                  <span class="wp-thumb" style="background-image:url('./assets/bg-obsidian.webp')"></span>
-                  <span class="wp-name">Obsidian Glass</span>
-                </button>
-                <button class="wallpaper-card" data-set-wallpaper="aurora">
-                  <span class="wp-thumb" style="background-image:url('./assets/bg-aurora.webp')"></span>
-                  <span class="wp-name">Midnight Aurora</span>
-                </button>
-                <button class="wallpaper-card" data-set-wallpaper="none">
-                  <span class="wp-thumb wp-none"></span>
-                  <span class="wp-name" data-i18n="wp_none">Rasmsiz</span>
-                </button>
-              </div>
-            </div>
-
-          </article>
-
-          <article class="surface-card">
-            <h2 class="settings-section-title" data-i18n="profile_backup">Profil, PWA va Zaxira</h2>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="profile_initials">Profil harflari</div>
-                <div class="muted-label" data-i18n="profile_initials_sub">Yuqori o'ng burchakdagi avatar belgisi</div>
-              </div>
-              <div class="inline-form">
-                <input type="text" id="initialsInput" maxlength="2" class="text-input sm" value="XM" />
-                <button class="btn-outline-sm" id="saveInitialsBtn" data-i18n="save">Saqlash</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="install_pwa_label">Ilova sifatida o'rnatish (PWA)</div>
-                <div class="muted-label" data-i18n="install_pwa_sub">Telefon bosh ekraniga haqiqiy ilovadek qo'shing</div>
-              </div>
-              <button class="btn-primary" id="installPwaBtn" data-i18n="install_btn">O'rnatish</button>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="ai_key_label">Sora AI (Gemini API Key — Ixtiyoriy)</div>
-                <div class="muted-label" data-i18n="ai_key_sub">Kalitsiz ham ishlaydi; Gemini kaliti bilan yanada aqlli javoblar beradi</div>
-              </div>
-              <div class="inline-form">
-                <input type="password" id="geminiKeyInput" class="text-input" placeholder="AIzaSy..." style="max-width:190px;" />
-                <button class="btn-outline-sm" id="saveAiKeyBtn" data-i18n="save">Saqlash</button>
-              </div>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="backup_label">Ma'lumotlarni eksport / import qilish</div>
-                <div class="muted-label" data-i18n="backup_sub">Barcha ma'lumotlar brauzerda avtomatik saqlanadi</div>
-              </div>
-              <div class="inline-form wrap-inline">
-                <button class="btn-outline-sm" id="exportDataBtn">Export JSON</button>
-                <label class="btn-outline-sm file-btn-label">
-                  Import JSON
-                  <input type="file" id="importDataInput" accept="application/json" hidden />
-                </label>
-                <button class="btn-danger-sm" id="resetDataBtn" data-i18n="reset_demo">Tiklash</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="surface-card full-span">
-            <div class="card-head">
-              <div>
-                <h2 data-i18n="cloud_sync_title">Bulutli sinxronizatsiya (Supabase — Ixtiyoriy)</h2>
-                <p class="muted-label" data-i18n="cloud_sync_sub">Keyinchalik telefon va kompyuter o'rtasida sinxronlash uchun Supabase URL va Anon Key kiritishingiz mumkin</p>
-              </div>
-              <span class="stat-pill" id="syncStatusPill">Local Only</span>
-            </div>
-            <div class="cloud-grid">
-              <label class="field">
-                <span>Supabase Project URL</span>
-                <input type="url" id="sbUrlInput" class="text-input" placeholder="https://xxxx.supabase.co" />
-              </label>
-              <label class="field">
-                <span>Supabase Anon Key</span>
-                <input type="password" id="sbKeyInput" class="text-input" placeholder="eyJhbGciOi..." />
-              </label>
-              <label class="field">
-                <span>Sync ID</span>
-                <input type="text" id="sbSyncIdInput" class="text-input" placeholder="xafizullo-focusweek" />
-              </label>
-            </div>
-            <div class="inline-form" style="margin-top:14px;flex-wrap:wrap;">
-              <button class="btn-outline-sm" id="saveCloudConfigBtn" data-i18n="save_cloud">Sozlamani saqlash</button>
-              <button class="btn-primary" id="cloudPushBtn" data-i18n="cloud_push">Bulutga saqlash ↑</button>
-              <button class="btn-outline-sm" id="cloudPullBtn" data-i18n="cloud_pull">Bulutdan yuklash ↓</button>
-            </div>
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <!-- Mobile Floating Quick Add Button -->
-    <button class="mobile-fab" id="mobileFabBtn" aria-label="Add task">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-    </button>
-
-    <!-- Mobile Floating Frosted Bottom Navigation -->
-    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <button class="mobile-nav-item active" data-view="overview">
-        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.8"></rect>
-          <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#FFB86B" opacity="0.28" stroke="#FFB86B" stroke-width="1.8"></rect>
-          <rect x="3" y="13" width="8" height="8" rx="2.2" stroke="currentColor" stroke-width="1.8"></rect>
-          <rect x="13" y="13" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.8"></rect>
+    <!-- Floating Side Quick Actions (Right Edge) -->
+    <aside class="side-dock" aria-label="Tezkor bo'limlar">
+      <button type="button" class="dock-btn" id="openTasksBtn" title="Vazifalar va Topshiriqlar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFB86B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span data-i18n="nav_overview">Umumiy</span>
+        <span class="dock-badge" id="pendingTasksBadge" hidden>0</span>
       </button>
-      <button class="mobile-nav-item" data-view="tasks">
-        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"></rect>
-          <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFB86B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-        <span data-i18n="nav_tasks">Vazifalar</span>
-      </button>
-      <button class="mobile-nav-item" data-view="habits">
-        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>
-          <circle cx="18" cy="12" r="1.5" fill="#FFB86B"></circle>
-        </svg>
-        <span data-i18n="nav_habits">Odatlar</span>
-      </button>
-      <button class="mobile-nav-item" data-view="analytics">
-        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <rect x="4" y="13" width="4" height="7" rx="1.4" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.7"></rect>
-          <rect x="10" y="9" width="4" height="11" rx="1.4" fill="#FFB86B" opacity="0.32" stroke="#FFB86B" stroke-width="1.7"></rect>
-          <rect x="16" y="4" width="4" height="16" rx="1.4" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.7"></rect>
-        </svg>
-        <span data-i18n="nav_analytics">Statistika</span>
-      </button>
-      <button class="mobile-nav-item" data-view="settings">
-        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2"></circle>
-          <circle cx="12" cy="12" r="3.2" fill="#FFB86B" opacity="0.35" stroke="#FFB86B" stroke-width="1.8"></circle>
-        </svg>
-        <span data-i18n="nav_settings">Sozlamalar</span>
-      </button>
-    </nav>
-  </div>
 
-  <!-- Add / Edit Task Modal -->
-  <div class="modal-backdrop" id="taskModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
-      <div class="modal-head">
-        <h3 id="taskModalTitle">Vazifa qo'shish</h3>
-        <button class="icon-btn" data-close-modal="taskModal" aria-label="Close">✕</button>
+      <button type="button" class="dock-btn" id="openMoodsBtn" title="Alya Emotsiyalari (6)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="9" cy="10" r="1.2" fill="#FFB86B"/>
+          <circle cx="15" cy="10" r="1.2" fill="#FFB86B"/>
+          <path d="M8.5 14.5C9.5 16 14.5 16 15.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" id="toggleChatSizeBtn" title="Chatni yig'ish / ochish">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" id="openSettingsBtn" title="Sozlamalar va Gemini API">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2"/>
+          <circle cx="12" cy="12" r="3.2" fill="#FFB86B" opacity="0.35" stroke="#FFB86B" stroke-width="1.8"/>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Lower Frosted-Glass Live Chat Panel -->
+    <section class="chat-sheet" id="chatSheet" aria-label="Alya bilan suhbat">
+      <div class="chat-sheet-head">
+        <div class="alya-status-pill">
+          <span class="status-dot"></span>
+          <span id="alyaMoodLabel">Alya • Iliq</span>
+        </div>
+        <div class="chat-head-right">
+          <span class="ai-engine-badge" id="aiEngineBadge">Smart Coach</span>
+          <button type="button" class="mini-clear-btn" id="clearChatBtn" title="Chatni tozalash">↺</button>
+        </div>
       </div>
-      <form id="taskForm" class="modal-form">
-        <input type="hidden" id="editingTaskRef" value="" />
-        <label class="field">
-          <span data-i18n="task_title_label">Vazifa nomi</span>
-          <input type="text" id="taskTitleInput" class="text-input" placeholder="Masalan: IELTS Reading mashqi" required />
-        </label>
-        <div class="field-row">
-          <label class="field">
-            <span data-i18n="day_label">Kun</span>
-            <select id="taskDayInput" class="text-input"></select>
-          </label>
-          <label class="field">
-            <span data-i18n="time_label">Vaqt</span>
-            <input type="time" id="taskTimeInput" class="text-input" value="09:00" required />
-          </label>
+
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"></div>
+
+      <div class="quick-pills" id="quickPills">
+        <button type="button" class="q-pill" data-prompt="Bugungi o'qish rejamni tuzib ber">✨ Rejam</button>
+        <button type="button" class="q-pill" data-prompt="25 daqiqa fokus boshla">⚡ 25m Fokus</button>
+        <button type="button" class="q-pill" data-open-tasks="1">➕ Vazifa</button>
+        <button type="button" class="q-pill" data-prompt="Dangasalik qilyapman, meni qattiqqo'l ogohlantir">😤 Qattiqqo'l</button>
+        <button type="button" class="q-pill" data-prompt="5 daqiqa tanaffus qilaylik">☕ Tanaffus</button>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <button type="button" class="voice-btn" id="voiceBtn" title="Ovozli yozish" aria-label="Voice input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
+        <input type="text" id="chatInput" class="chat-input" placeholder="Xabar yozing... (masalan: 25m fokus)" autocomplete="off" />
+        <button type="submit" class="send-btn" aria-label="Yuborish">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- DEDICATED DEEP FOCUS OVERLAY -->
+    <div class="focus-overlay" id="focusOverlay" hidden>
+      <div class="focus-card">
+        <div class="drawer-head">
+          <div>
+            <h2 id="focusTitle">Deep Focus Rejimi</h2>
+            <p class="muted-text" id="focusTaskSubtitle">Chalg'imasdan o'qish sessiyasi</p>
+          </div>
+          <button type="button" class="close-btn" id="closeFocusBtn" aria-label="Yopish">✕</button>
         </div>
-        <label class="field">
-          <span data-i18n="priority_label">Muhimlik darajasi</span>
-          <select id="taskPriorityInput" class="text-input">
-            <option value="High">High / Yuqori</option>
-            <option value="Med" selected>Med / O'rta</option>
-            <option value="Low">Low / Past</option>
+
+        <div class="focus-presets">
+          <button type="button" class="preset-pill active" data-mins="25">25m Classic</button>
+          <button type="button" class="preset-pill" data-mins="50">50m Deep</button>
+          <button type="button" class="preset-pill" data-mins="15">15m Sprint</button>
+          <button type="button" class="preset-pill" data-mins="5">5m Tanaffus</button>
+        </div>
+
+        <div class="focus-ring-stage">
+          <svg width="216" height="216" viewBox="0 0 216 216" class="focus-svg">
+            <defs>
+              <linearGradient id="focusGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#A78BFA"/>
+                <stop offset="100%" stop-color="#FFB86B"/>
+              </linearGradient>
+            </defs>
+            <circle cx="108" cy="108" r="92" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+            <circle id="focusRingArc" cx="108" cy="108" r="92" fill="none" stroke="url(#focusGrad)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="0"/>
+          </svg>
+          <div class="focus-center-text">
+            <div class="focus-digits" id="focusDigits">25:00</div>
+            <div class="focus-state-label" id="focusStateLabel">Tayyor</div>
+          </div>
+        </div>
+
+        <div class="ambient-row">
+          <span class="ambient-label">Fon ovozi:</span>
+          <button type="button" class="ambient-pill active" data-sound="none">🔇 O'chiq</button>
+          <button type="button" class="ambient-pill" data-sound="rain">🌧 Yomg'ir</button>
+          <button type="button" class="ambient-pill" data-sound="brown">🌊 Chuqur</button>
+        </div>
+
+        <div class="focus-controls">
+          <button type="button" class="btn-primary-glow" id="focusStartBtn">▶ Boshlash</button>
+          <button type="button" class="btn-glass" id="focusResetBtn">↺ Qayta</button>
+          <button type="button" class="btn-gold" id="focusFinishBtn">✓ Yakunlash (+40 XP)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS & DAILY QUESTS DRAWER -->
+    <div class="modal-backdrop" id="tasksDrawer" hidden>
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <div>
+            <h2>O'qish Vazifalari</h2>
+            <p class="muted-text" id="tasksSummaryText">Bugungi reja va kunlik XP topshiriqlar</p>
+          </div>
+          <button type="button" class="close-btn" data-close="tasksDrawer">✕</button>
+        </div>
+
+        <form class="add-task-form" id="addTaskForm">
+          <input type="text" id="newTaskInput" class="glass-input" placeholder="Yangi vazifa (masalan: IELTS Reading Test 2)" required />
+          <select id="newTaskPrio" class="glass-select">
+            <option value="High">Yuqori (+30 XP)</option>
+            <option value="Med" selected>O'rta (+20 XP)</option>
           </select>
-        </label>
-        <div class="modal-actions">
-          <button type="button" class="btn-outline-sm" data-close-modal="taskModal" data-i18n="cancel">Bekor qilish</button>
-          <button type="submit" class="btn-primary" data-i18n="save">Saqlash</button>
-        </div>
-      </form>
-    </div>
-  </div>
+          <button type="submit" class="btn-primary-glow" style="padding:10px 16px;">+</button>
+        </form>
 
-  <!-- Add Habit Modal -->
-  <div class="modal-backdrop" id="habitModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
-      <div class="modal-head">
-        <h3 id="habitModalTitle" data-i18n="new_habit_title">Yangi odat qo'shish</h3>
-        <button class="icon-btn" data-close-modal="habitModal" aria-label="Close">✕</button>
-      </div>
-      <form id="habitForm" class="modal-form">
-        <label class="field">
-          <span data-i18n="habit_name_label">Odat nomi</span>
-          <input type="text" id="habitNameInput" class="text-input" placeholder="Masalan: 30 daqiqa kitob o'qish" required />
-        </label>
-        <label class="field">
-          <span data-i18n="category_label">Kategoriya</span>
-          <select id="habitCategoryInput" class="text-input">
-            <option value="Routine">Routine</option>
-            <option value="Focus">Focus</option>
-            <option value="Learning">Learning</option>
-            <option value="Wellness">Wellness</option>
-            <option value="Study">Study</option>
-            <option value="Health">Health</option>
-          </select>
-        </label>
-        <div class="modal-actions">
-          <button type="button" class="btn-outline-sm" data-close-modal="habitModal" data-i18n="cancel">Bekor qilish</button>
-          <button type="submit" class="btn-primary" data-i18n="create_btn">Yaratish</button>
-        </div>
-      </form>
-    </div>
-  </div>
+        <div class="drawer-section-title">Bugungi vazifalar</div>
+        <div class="tasks-list" id="tasksList"></div>
 
-  <!-- Pomodoro Deep Focus Modal -->
-  <div class="modal-backdrop" id="pomodoroModal" hidden>
-    <div class="modal-card pomodoro-modal" role="dialog" aria-modal="true" aria-labelledby="pomoTitle">
-      <div class="modal-head">
-        <h3 id="pomoTitle">Deep Focus Timer</h3>
-        <button class="icon-btn" data-close-modal="pomodoroModal" aria-label="Close">✕</button>
-      </div>
-
-      <div class="pomo-task-pill" id="pomoTaskLabel">Erkin fokus sessiyasi</div>
-
-      <div class="pomo-modes">
-        <button class="filter-pill active" data-pomo-min="25">25m Classic</button>
-        <button class="filter-pill" data-pomo-min="50">50m Deep</button>
-        <button class="filter-pill" data-pomo-min="15">15m Sprint</button>
-        <button class="filter-pill" data-pomo-min="5">5m Break</button>
-      </div>
-
-      <div class="pomo-ring-wrap">
-        <svg width="200" height="200" viewBox="0 0 200 200" style="transform:rotate(-90deg);">
-          <circle cx="100" cy="100" r="84" fill="none" stroke="var(--ring-track)" stroke-width="10"></circle>
-          <circle id="pomoRingArc" cx="100" cy="100" r="84" fill="none" stroke="var(--accent)" stroke-width="10"
-            stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="pomo-time-display">
-          <div class="pomo-digits" id="pomoDigits">25:00</div>
-          <div class="muted-label" id="pomoStatusText">Tayyor</div>
-        </div>
-      </div>
-
-      <div class="pomo-controls">
-        <button class="btn-primary" id="pomoStartPauseBtn">Boshlash</button>
-        <button class="btn-outline-sm" id="pomoResetBtn">Qayta</button>
-        <button class="btn-outline-sm" id="pomoFinishBtn">Yakunlash ✓</button>
+        <div class="drawer-section-title" style="margin-top:14px;">Kunlik RPG Topshiriqlar</div>
+        <div class="quests-list" id="questsList"></div>
       </div>
     </div>
-  </div>
 
-
-  <!-- Level-Up / Milestone Celebration Modal -->
-  <div class="modal-backdrop" id="celebrationModal" hidden>
-    <div class="modal-card celebration-modal" role="dialog" aria-modal="true">
-      <div class="modal-head">
-        <span class="xp-rank-tag" id="celebXpBadge">+50 XP</span>
-        <button class="icon-btn" data-close-modal="celebrationModal" aria-label="Close">✕</button>
-      </div>
-      <div class="celeb-body">
-        <img src="./assets/mentor-sora.webp?v=2.3" alt="Alya" class="celeb-avatar" />
-        <h3 id="celebTitle">Ajoyib natija!</h3>
-        <p class="muted-label" id="celebSubtitle"></p>
-      </div>
-      <button class="btn-primary" style="width:100%;margin-top:14px;" data-close-modal="celebrationModal" data-i18n="continue_btn">Davom etish</button>
-    </div>
-  </div>
-
-  <!-- Alya AI Assistant Modal -->
-  <div class="modal-backdrop" id="aiModal" hidden>
-    <div class="modal-card ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
-      <div class="modal-head">
-        <div class="ai-modal-head-left">
-          <img src="./assets/mentor-sora.webp?v=2.3" alt="Alya AI" class="ai-modal-avatar" />
+    <!-- EMOTIONS GALLERY DRAWER -->
+    <div class="modal-backdrop" id="moodsDrawer" hidden>
+      <div class="drawer-card">
+        <div class="drawer-head">
           <div>
-            <h3 id="aiModalTitle">Alya AI Assistant</h3>
-            <span class="muted-label" id="aiModeBadge">Smart Coach • Tayyor</span>
+            <h2>Alya Kayfiyatlari (6 xil)</h2>
+            <p class="muted-text">Suhbat va fokus holatiga qarab avtomatik o'zgaradi — qo'lda ham tanlash mumkin</p>
+          </div>
+          <button type="button" class="close-btn" data-close="moodsDrawer">✕</button>
+        </div>
+        <div class="moods-grid" id="moodsGrid"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS & GEMINI API DRAWER -->
+    <div class="modal-backdrop" id="settingsDrawer" hidden>
+      <div class="drawer-card">
+        <div class="drawer-head">
+          <div>
+            <h2>Sozlamalar va Alya AI</h2>
+            <p class="muted-text">Gemini ulanishi, yo'nalish va zaxira nusxa</p>
+          </div>
+          <button type="button" class="close-btn" data-close="settingsDrawer">✕</button>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-title">Gemini API Kalit (Alya Live AI)</label>
+          <p class="muted-text">Google AI Studio dan olingan bepul kalitni kiriting — Alya xuddi haqiqiy Gemini kabi gaplashadi va emotsiyasini o'zi boshqaradi.</p>
+          <div class="setting-inline">
+            <input type="password" id="apiKeyInput" class="glass-input" placeholder="AIzaSy..." />
+            <button type="button" class="btn-glass" id="saveKeyBtn">Saqlash</button>
+            <button type="button" class="btn-primary-glow" id="testKeyBtn">Test</button>
+          </div>
+          <div class="api-test-status" id="apiTestStatus"></div>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-title">Asosiy o'qish yo'nalishingiz</label>
+          <select id="studyTrackSelect" class="glass-select" style="width:100%;margin-top:6px;">
+            <option value="IELTS 8.0+ & SAT Math">IELTS 8.0+ & SAT Math</option>
+            <option value="IELTS Tayyorgarlik">IELTS Tayyorgarlik</option>
+            <option value="Dasturlash & AI">Dasturlash & AI</option>
+            <option value="Maktab & Olimpiada">Maktab & Olimpiada</option>
+            <option value="Umumiy samaradorlik">Umumiy samaradorlik</option>
+          </select>
+        </div>
+
+        <div class="setting-block">
+          <label class="setting-title">Ma'lumotlarni saqlash</label>
+          <div class="setting-inline" style="margin-top:6px;">
+            <button type="button" class="btn-glass" id="exportBtn">Export JSON</button>
+            <label class="btn-glass" style="cursor:pointer;">
+              Import JSON
+              <input type="file" id="importInput" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn-glass" id="installPwaBtn">Ilova o'rnatish</button>
           </div>
         </div>
-        <button class="icon-btn" data-close-modal="aiModal" aria-label="Close">✕</button>
       </div>
-
-      <div class="ai-chat-messages" id="aiChatMessages"></div>
-
-      <div class="ai-chip-row" style="margin-bottom:10px;">
-        <button class="ai-chip-btn" data-ai-modal-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
-        <button class="ai-chip-btn" data-ai-modal-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
-        <button class="ai-chip-btn" data-ai-modal-prompt="Vazifa qo'sh: 25 daqiqa IELTS Reading">➕ Vazifa qo'sh</button>
-      </div>
-
-      <form id="aiChatForm" class="ai-inline-form">
-        <input type="text" id="aiChatInput" class="text-input" placeholder="Savol bering yoki 'Vazifa qo'sh: ...' deb yozing" autocomplete="off" required />
-        <button type="submit" class="btn-primary ai-send-btn">Yuborish</button>
-      </form>
     </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="./app.js?v=2.3"></script>
+  <script src="./app.js?v=1.0"></script>
 </body>
 </html>
