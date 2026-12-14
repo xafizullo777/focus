@@ -97,10 +97,10 @@ const I18N = {
     pomoReady: 'Tayyor',
     pomoRunning: 'Fokus jarayonida...',
     pomoDone: 'Sessiya yakunlandi!',
-    ai_assistant_title: 'Sora AI Assistant',
+    ai_assistant_title: 'Alya AI Assistant',
     open_chat: 'Suhbat →',
     ai_bento_hint: "Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang",
-    ai_key_label: 'Sora AI (Gemini API Key — Ixtiyoriy)',
+    ai_key_label: 'Alya AI (Gemini API Key — Ixtiyoriy)',
     ai_key_sub: 'Kalitsiz ham ishlaydi; Gemini kaliti bilan yanada aqlli javoblar beradi',
     empty_sora_sub: "Bugungi reja bo'sh. Birinchi muhim qadamni qo'shamizmi?" 
   },
@@ -200,10 +200,10 @@ const I18N = {
     pomoReady: 'Ready',
     pomoRunning: 'Deep focus in progress...',
     pomoDone: 'Session complete!',
-    ai_assistant_title: 'Sora AI Assistant',
+    ai_assistant_title: 'Alya AI Assistant',
     open_chat: 'Chat →',
     ai_bento_hint: 'Ask for daily planning, focus insights, or quick task creation',
-    ai_key_label: 'Sora AI (Gemini API Key — Optional)',
+    ai_key_label: 'Alya AI (Gemini API Key — Optional)',
     ai_key_sub: 'Works offline too; add a Gemini key for live AI coaching',
     empty_sora_sub: 'No tasks for this day yet. Ready to set your first focus?' 
   }
@@ -621,7 +621,7 @@ function renderTasksView() {
             </div>
           `).join('') : `
             <div class="empty-day-card">
-              <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="empty-sora-avatar" />
+              <img src="./assets/mentor-sora.webp?v=2.3" alt="Alya" class="empty-sora-avatar" />
               <div class="empty-day-title">${t('no_tasks')}</div>
               <div class="empty-day-sub">${t('empty_sora_sub')}</div>
               <button class="btn-primary" style="padding:7px 14px;font-size:0.78rem;" data-quick-add-day="${idx}">+ ${t('add_task')}</button>
@@ -685,23 +685,29 @@ function renderOverviewView() {
     </li>
   `).join('');
 
-  const todayTasks = state.days[state.selectedMobileDay || 0].tasks.slice(0, 5);
+  const dayIdx = state.selectedMobileDay || 0;
+  const todayTasks = (state.days[dayIdx] && state.days[dayIdx].tasks) ? state.days[dayIdx].tasks.slice(0, 5) : [];
   document.getElementById('overviewTodayList').innerHTML = todayTasks.map(task => `
-    <div class="task-card ${task.done ? 'done' : ''}">
-      <div class="task-top-row">
-        <div class="task-left">
-          <button class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="${state.selectedMobileDay || 0}:${task.id}">
-            ${task.done ? '✓' : ''}
-          </button>
-          <div class="task-meta">
-            <span class="task-time">${escapeHtml(task.time)}</span>
-            <div class="task-title">${escapeHtml(task.title)}</div>
-          </div>
-        </div>
-        <span class="priority-pill priority-${task.priority}">${prioLabels[task.priority] || task.priority}</span>
+    <div class="v22-check-row ${task.done ? 'done' : ''}">
+      <div class="v22-check-left">
+        <button type="button" class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="${dayIdx}:${task.id}" aria-label="Toggle task">${task.done ? '✓' : ''}</button>
+        <span class="v22-check-title">${escapeHtml(task.title)}</span>
       </div>
+      <span class="v22-check-time">• ${escapeHtml(task.time)}</span>
     </div>
-  `).join('');
+  `).join('') || `<div class="empty-day">${t('no_tasks')}</div>`;
+
+  // Connected 5-day streak stepper (Du - Se - Ch - Pa - Ju)
+  const stepperEl = document.getElementById('overviewStreakStepper');
+  if (stepperEl) {
+    const labels = shortDays.slice(0, 5);
+    const activeDay = Math.min(dayIdx, 4);
+    stepperEl.innerHTML = labels.map((lbl, i) => {
+      const hasDone = state.days[i] && state.days[i].tasks.some(x => x.done);
+      const cls = i === activeDay ? 'today' : (hasDone || i < activeDay ? 'done' : '');
+      return `<div class="streak-step ${cls}"><span class="streak-step-label">${lbl}</span><span class="streak-dot"></span></div>`;
+    }).join('');
+  }
 }
 
 function renderHabitsView() {
@@ -1531,33 +1537,50 @@ window.addEventListener('resize', () => renderTasksView());
 renderAll();
 
 
-// === FOCUSWEEK v2.1 — QUICK ADD DAY & SORA AI ASSISTANT ===
+// === FOCUSWEEK v2.2 — VERIFIED SORA AI ASSISTANT & QUICK ACTIONS ===
 document.addEventListener('click', (e) => {
   const quickBtn = e.target.closest('[data-quick-add-day]');
   if (quickBtn) {
     const dayIdx = Number(quickBtn.dataset.quickAddDay);
-    if (typeof openTaskModal === 'function') {
-      openTaskModal(dayIdx);
-    } else {
-      document.getElementById('taskDayInput').value = String(dayIdx);
-      openModal('taskModal');
-    }
+    state.selectedMobileDay = dayIdx;
+    openTaskModal(null);
+    return;
+  }
+
+  if (e.target.closest('#overviewAddTaskBtn')) {
+    openTaskModal(null);
+    return;
+  }
+
+  if (e.target.closest('#openAiBtn') || e.target.closest('#openAiFromCardBtn') || e.target.closest('#overviewAiOrbBtn') || e.target.closest('#mentorBubbleBtn')) {
+    openAiModal();
+    return;
+  }
+
+  const cardPromptBtn = e.target.closest('[data-ai-prompt]');
+  if (cardPromptBtn) {
+    openAiModal(cardPromptBtn.dataset.aiPrompt);
+    return;
+  }
+
+  const modalPromptBtn = e.target.closest('[data-ai-modal-prompt]');
+  if (modalPromptBtn) {
+    handleAiPrompt(modalPromptBtn.dataset.aiModalPrompt);
+    return;
   }
 });
 
-const aiHistory = [];
-
 function getAiContextSummary() {
-  const week = getCurrentWeek();
-  const todayIdx = getTodayIndex();
-  const todayTasks = (week.days[todayIdx] && week.days[todayIdx].tasks) || [];
+  const dayIdx = Number(state.selectedMobileDay || 0);
+  const todayObj = state.days[dayIdx] || { tasks: [] };
+  const todayTasks = todayObj.tasks || [];
   const pendingToday = todayTasks.filter(x => !x.done);
   const doneToday = todayTasks.filter(x => x.done);
   const stats = getWeekStats();
-  const xp = (state.rpg && state.rpg.xp) || 0;
-  const lvl = (state.rpg && state.rpg.level) || 1;
-  const streak = (state.rpg && state.rpg.streak) || 1;
-  return { todayIdx, todayTasks, pendingToday, doneToday, stats, xp, lvl, streak };
+  const xp = state.xp || 0;
+  const lvlInfo = typeof getFocusLevel === 'function' ? getFocusLevel(xp) : { level: 1 };
+  const streak = Math.max(1, Object.values(state.heatmap || {}).filter(v => v > 0).length);
+  return { dayIdx, todayTasks, pendingToday, doneToday, stats, xp, lvl: lvlInfo.level, streak };
 }
 
 function appendAiMessage(role, text) {
@@ -1570,19 +1593,22 @@ function appendAiMessage(role, text) {
   box.scrollTop = box.scrollHeight;
 }
 
+function updateAiBadge() {
+  const badge = document.getElementById('aiModeBadge');
+  if (!badge) return;
+  badge.textContent = state.aiKey
+    ? (state.lang === 'uz' ? 'Gemini Live • Ulangan' : 'Gemini Live • Connected')
+    : (state.lang === 'uz' ? 'Smart Coach • Tayyor' : 'Smart Coach • Ready');
+}
+
 function initAiGreetingIfEmpty() {
   const box = document.getElementById('aiChatMessages');
   if (!box || box.children.length > 0) return;
+  updateAiBadge();
   const ctx = getAiContextSummary();
-  const badge = document.getElementById('aiModeBadge');
-  if (badge) {
-    badge.textContent = state.aiKey
-      ? (state.lang === 'uz' ? 'Gemini Live • Ulangan' : 'Gemini Live • Connected')
-      : (state.lang === 'uz' ? 'Smart Coach • Tayyor' : 'Smart Coach • Ready');
-  }
   const msg = state.lang === 'uz'
-    ? `Salom! Men Sora AI. Hozir Lv.${ctx.lvl} (${ctx.xp} XP), bugun ${ctx.pendingToday.length} ta bajarilmagan vazifa bor. Reja tuzish yoki "Vazifa qo'sh: ..." deb yozishingiz mumkin.`
-    : `Hi! I'm Sora AI. You're Lv.${ctx.lvl} (${ctx.xp} XP) with ${ctx.pendingToday.length} pending tasks today. Ask me to plan your day or type "Add task: ..."`;
+    ? `Salom! Men Alya AI. Hozir Lv.${ctx.lvl} (${ctx.xp} XP), bugun ${ctx.pendingToday.length} ta bajarilmagan vazifa bor. "Bugungi rejamni tahlil qil" yoki "Vazifa qo'sh: ..." deb yozing.`
+    : `Hi! I'm Alya AI. You're Lv.${ctx.lvl} (${ctx.xp} XP) with ${ctx.pendingToday.length} pending tasks today. Ask me to plan your day or type "Add task: ...".`;
   appendAiMessage('assistant', msg);
 }
 
@@ -1591,6 +1617,8 @@ function openAiModal(initialPrompt) {
   openModal('aiModal');
   if (initialPrompt) {
     handleAiPrompt(initialPrompt);
+  } else {
+    setTimeout(() => document.getElementById('aiChatInput')?.focus(), 80);
   }
 }
 
@@ -1599,21 +1627,20 @@ function tryAddTaskFromAi(prompt) {
   if (!m) return null;
   const title = m[1].trim();
   if (!title) return null;
-  const week = getCurrentWeek();
-  const dayIdx = typeof state.selectedMobileDay === 'number' ? state.selectedMobileDay : getTodayIndex();
-  const newTask = {
+  const dayIdx = Number(state.selectedMobileDay || 0);
+  if (!state.days[dayIdx]) return null;
+  state.days[dayIdx].tasks.push({
     id: 't_' + Date.now(),
     title,
     time: '19:00',
     priority: 'High',
     done: false
-  };
-  week.days[dayIdx].tasks.push(newTask);
+  });
   saveState();
   renderAll();
-  const dayName = t('days')[dayIdx] || '';
+  const dayName = (t('days') && t('days')[dayIdx]) || '';
   return state.lang === 'uz'
-    ? `✓ "${title}" (${dayName}, 19:00, Yuqori) vazifalarga qo'shildi!`
+    ? `✓ "${title}" (${dayName}, 19:00, Yuqori) jadvalga qo'shildi!`
     : `✓ Added "${title}" to ${dayName} at 19:00 (High)!`;
 }
 
@@ -1628,29 +1655,29 @@ function buildLocalAiReply(prompt) {
     if (!ctx.pendingToday.length) {
       return state.lang === 'uz'
         ? `Bugungi barcha vazifalar bajarilgan (${ctx.doneToday.length}/${ctx.todayTasks.length})! Ertagangi muhim ishdan 1 ta qo'shib, 25 daqiqa chuqur fokus qilishingiz mumkin.`
-        : `All tasks for today are done (${ctx.doneToday.length}/${ctx.todayTasks.length})! You can queue 1 high-priority task for tomorrow.`;
+        : `All tasks for today are done (${ctx.doneToday.length}/${ctx.todayTasks.length})! Queue 1 high-priority task for tomorrow.`;
     }
     const top = ctx.pendingToday.slice(0, 3).map((x, i) => `${i + 1}. ${x.title} (${x.time})`).join('\n');
     return state.lang === 'uz'
-      ? `Bugungi eng muhim fokus tartibi:\n${top}\n\nTavsiya: 1-vazifa uchun 25:00 Pomodoro taymerini yoqing — tugatsangiz +15 XP olasiz.`
-      : `Top focus order for today:\n${top}\n\nTip: Start a 25:00 Pomodoro for #1 to earn +15 XP.`;
+      ? `Bugungi eng muhim fokus tartibi:\n${top}\n\nTavsiya: 1-vazifa uchun 25:00 Pomodoro taymerini yoqing — tugatsangiz +40 XP olasiz.`
+      : `Top focus order for today:\n${top}\n\nTip: Start a 25:00 Pomodoro for #1 to earn +40 XP.`;
   }
 
-  if (q.includes('motiv') || q.includes('fokus') || q.includes('focus') || q.includes('charch')) {
+  if (q.includes('motiv') || q.includes('fokus') || q.includes('focus') || q.includes('charch') || q.includes('yordam')) {
     return state.lang === 'uz'
-      ? `Sizda hozir ${ctx.streak} kunlik seriya va ${ctx.xp} XP bor. Kichik qadam eng kuchli qurol: atigi 15 daqiqa Sprint taymerini qo'ying va chalg'ituvchi narsalarni yoping.`
-      : `You're on a ${ctx.streak}-day streak with ${ctx.xp} XP. Start a quick 15m Sprint timer and clear just one task to keep momentum.`;
+      ? `Sizda hozir ${ctx.streak} kunlik seriya va ${ctx.xp} XP bor. Kichik qadam eng kuchli qurol: atigi 15 daqiqa Sprint taymerini qo'ying va bitta vazifani yakunlang.`
+      : `You're on a ${ctx.streak}-day streak with ${ctx.xp} XP. Start a quick 15m Sprint timer and finish just one task.`;
   }
 
-  if (q.includes('ielts') || q.includes('oqish') || q.includes("o'qish") || q.includes('study')) {
+  if (q.includes('ielts') || q.includes('oqish') || q.includes("o'qish") || q.includes('study') || q.includes('dars')) {
     return state.lang === 'uz'
-      ? `Samarali o'qish bloki:\n• 25 daqiqa faol mashq (telefon ovozsiz)\n• 5 daqiqa tanaffus\n• Xatolarni daftarga yozib chiqish.\nXohlasangiz, "Vazifa qo'sh: IELTS mashqi" deb yozing, darhol jadvalga qo'shaman.`
-      : `High-retention study block:\n• 25m active practice (no phone)\n• 5m break\n• 10m error review.\nType "Add task: Study session" anytime to schedule it.`;
+      ? `Samarali o'qish bloki:\n• 25 daqiqa faol mashq (telefon ovozsiz)\n• 5 daqiqa tanaffus\n• 10 daqiqa xatolarni tahlil qilish.\n"Vazifa qo'sh: IELTS mashqi" deb yozsangiz, darhol qo'shib beraman.`
+      : `High-retention study block:\n• 25m active practice (no phone)\n• 5m break\n• 10m error review.\nType "Add task: Study session" to schedule it.`;
   }
 
   return state.lang === 'uz'
     ? `Haftalik natijangiz: ${ctx.stats.pct}% (${ctx.stats.done}/${ctx.stats.total}). Menga "Bugungi rejamni tahlil qil", "Motivatsiya ber" yoki "Vazifa qo'sh: ..." deb yozishingiz mumkin.`
-    : `Weekly progress: ${ctx.stats.pct}% (${ctx.stats.done}/${ctx.stats.total}). Ask me to "Plan today", "Motivate me", or "Add task: ...".`;
+    : `Weekly progress: ${ctx.stats.pct}% (${ctx.stats.done}/${ctx.stats.total}). Try "Plan today", "Motivate me", or "Add task: ...".`;
 }
 
 async function handleAiPrompt(prompt) {
@@ -1666,7 +1693,7 @@ async function handleAiPrompt(prompt) {
 
   if (state.aiKey) {
     const ctx = getAiContextSummary();
-    const sys = `You are Sora, a sleek, calm, intelligent productivity mentor inside FocusWeek. Reply concisely in ${state.lang === 'uz' ? 'Uzbek' : 'English'} (max 4 sentences). User stats: Lv.${ctx.lvl}, ${ctx.xp} XP, ${ctx.streak}d streak, weekly ${ctx.stats.pct}%, pending today: ${ctx.pendingToday.map(t => t.title).join(', ') || 'none'}.`;
+    const sys = `You are Alya, a calm, intelligent productivity mentor inside FocusWeek. Reply concisely in ${state.lang === 'uz' ? 'Uzbek' : 'English'} (max 4 sentences). User stats: Lv.${ctx.lvl}, ${ctx.xp} XP, ${ctx.streak}d streak, weekly ${ctx.stats.pct}%, pending today: ${ctx.pendingToday.map(x => x.title).join(', ') || 'none'}.`;
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.aiKey)}`, {
         method: 'POST',
@@ -1682,38 +1709,26 @@ async function handleAiPrompt(prompt) {
         return;
       }
     } catch {
-      // Fall back to local coach seamlessly
+      // Seamless fallback to Smart Coach
     }
   }
 
   appendAiMessage('assistant', buildLocalAiReply(clean));
 }
 
-document.getElementById('openAiBtn')?.addEventListener('click', () => openAiModal());
-document.getElementById('openAiFromCardBtn')?.addEventListener('click', () => openAiModal());
-document.getElementById('overviewAiOrbBtn')?.addEventListener('click', () => openAiModal());
-
 document.getElementById('overviewAiForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const inp = document.getElementById('overviewAiInput');
-  const val = inp.value.trim();
+  const val = (inp?.value || '').trim();
   if (!val) return;
   inp.value = '';
   openAiModal(val);
 });
 
-document.querySelectorAll('[data-ai-prompt]').forEach(btn => {
-  btn.addEventListener('click', () => openAiModal(btn.dataset.aiPrompt));
-});
-
-document.querySelectorAll('[data-ai-modal-prompt]').forEach(btn => {
-  btn.addEventListener('click', () => handleAiPrompt(btn.dataset.aiModalPrompt));
-});
-
 document.getElementById('aiChatForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const inp = document.getElementById('aiChatInput');
-  const val = inp.value.trim();
+  const val = (inp?.value || '').trim();
   if (!val) return;
   inp.value = '';
   handleAiPrompt(val);
@@ -1725,11 +1740,6 @@ if (geminiKeyInput && state.aiKey) geminiKeyInput.value = state.aiKey;
 document.getElementById('saveAiKeyBtn')?.addEventListener('click', () => {
   state.aiKey = (document.getElementById('geminiKeyInput')?.value || '').trim();
   saveState();
-  const badge = document.getElementById('aiModeBadge');
-  if (badge) {
-    badge.textContent = state.aiKey
-      ? (state.lang === 'uz' ? 'Gemini Live • Ulangan' : 'Gemini Live • Connected')
-      : (state.lang === 'uz' ? 'Smart Coach • Tayyor' : 'Smart Coach • Ready');
-  }
-  showToast(state.lang === 'uz' ? 'Sora AI sozlamasi saqlandi ✓' : 'Sora AI key saved ✓');
+  updateAiBadge();
+  showToast(state.lang === 'uz' ? 'Alya AI sozlamasi saqlandi ✓' : 'Alya AI key saved ✓');
 });

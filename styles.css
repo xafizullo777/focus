@@ -2440,3 +2440,348 @@ body::before {
     display: none;
   }
 }
+
+/* === FOCUSWEEK v2.2 — EXACT MOCKUP BANNER, RING+STREAK SPLIT & GLASS BUTTON === */
+.overview-compact-header {
+  margin-bottom: 14px;
+}
+
+.mentor-banner-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 218px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(246, 243, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 42px rgba(8, 5, 24, 0.56);
+  background: #18142b;
+}
+
+.mentor-banner-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  z-index: 0;
+}
+
+.mentor-banner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(17, 16, 27, 0.1) 0%,
+    rgba(17, 16, 27, 0.24) 44%,
+    rgba(17, 16, 27, 0.56) 100%
+  ),
+  linear-gradient(180deg, rgba(17, 16, 27, 0.18) 0%, rgba(17, 16, 27, 0.62) 100%);
+}
+
+.mentor-banner-top-row,
+.mentor-banner-content,
+.mentor-banner-xp {
+  position: relative;
+  z-index: 2;
+}
+
+.mentor-banner-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mentor-glass-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #F6F3FF;
+  background: rgba(25, 22, 42, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.mentor-banner-content {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+
+.mentor-speech-bubble {
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: rgba(34, 30, 56, 0.62);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 26px rgba(8, 5, 22, 0.45);
+  color: #F6F3FF;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s;
+}
+
+.mentor-speech-bubble:hover {
+  transform: translateY(-2px);
+  border-color: rgba(167, 139, 250, 0.65);
+}
+
+.mentor-bubble-text {
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: #FFFFFF;
+  margin-bottom: 5px;
+}
+
+.mentor-bubble-cta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #FFB86B;
+}
+
+.mentor-banner-xp .xp-bar-labels {
+  color: rgba(246, 243, 255, 0.88);
+  margin-bottom: 4px;
+}
+
+.mentor-banner-xp .progress-bar-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Bento Grid Proportions */
+.v22-ring-streak-card {
+  grid-column: span 6;
+}
+
+.v22-today-card {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.overview-quests-card {
+  grid-column: span 7;
+}
+
+/* Side-by-Side Glowing Ring + Connected Day Stepper */
+.ring-streak-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.glowing-ring {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 16px rgba(120, 87, 232, 0.52));
+}
+
+.streak-side-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.streak-headline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.streak-stepper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.streak-stepper::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  height: 2px;
+  background: rgba(167, 139, 250, 0.28);
+  z-index: 0;
+}
+
+.streak-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.streak-step-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.streak-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(38, 34, 58, 0.9);
+  border: 2px solid rgba(167, 139, 250, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.streak-step.done .streak-dot {
+  background: #2C2152;
+  border-color: #A78BFA;
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.75);
+}
+
+.streak-step.today .streak-dot {
+  background: #FFB86B;
+  border-color: #FFE4BD;
+  box-shadow: 0 0 12px rgba(255, 184, 107, 0.9);
+  transform: scale(1.12);
+}
+
+.streak-sub-caption {
+  font-size: 0.76rem;
+}
+
+/* Clean Checklist Rows + Specular Glass '+ Vazifa qo'shish' Button */
+.v22-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.v22-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(246, 243, 255, 0.08);
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.v22-check-row:hover {
+  background: rgba(120, 87, 232, 0.12);
+  border-color: rgba(167, 139, 250, 0.25);
+}
+
+.v22-check-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.v22-check-title {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v22-check-row.done .v22-check-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.v22-check-time {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.glass-add-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(120, 87, 232, 0.18));
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(120, 87, 232, 0.28);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
+}
+
+.glass-add-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px rgba(120, 87, 232, 0.48);
+}
+
+[data-theme="light"] .glass-add-btn {
+  background: linear-gradient(135deg, #7857E8, #6342D6);
+  border-color: rgba(120, 87, 232, 0.4);
+}
+
+@media (max-width: 1024px) {
+  .v22-ring-streak-card,
+  .v22-today-card,
+  .overview-quests-card {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 768px) {
+  .overview-compact-header {
+    display: none;
+  }
+  .mentor-banner-card {
+    min-height: 205px;
+    padding: 12px 13px 10px;
+  }
+  .mentor-banner-content {
+    grid-template-columns: 0.72fr 1.28fr;
+    margin: 10px 0 8px;
+  }
+  .mentor-bubble-text {
+    font-size: 0.82rem;
+  }
+  .ring-streak-split {
+    gap: 12px;
+  }
+  .glowing-ring svg {
+    width: 112px !important;
+    height: 112px !important;
+  }
+  .brand-icon {
+    display: none;
+  }
+}

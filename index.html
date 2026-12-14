@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2.3" />
 </head>
 <body>
   <div class="bg-wallpaper" id="bgWallpaper" aria-hidden="true"></div>
@@ -35,8 +35,8 @@
         </a>
 
         <nav class="desktop-nav" aria-label="Main navigation">
-          <button class="nav-tab" data-view="overview" data-i18n="nav_overview">Umumiy</button>
-          <button class="nav-tab active" data-view="tasks" data-i18n="nav_tasks">Vazifalar</button>
+          <button class="nav-tab active" data-view="overview" data-i18n="nav_overview">Umumiy</button>
+          <button class="nav-tab" data-view="tasks" data-i18n="nav_tasks">Vazifalar</button>
           <button class="nav-tab" data-view="habits" data-i18n="nav_habits">Odatlar</button>
           <button class="nav-tab" data-view="analytics" data-i18n="nav_analytics">Statistika</button>
           <button class="nav-tab" data-view="settings" data-i18n="nav_settings">Sozlamalar</button>
@@ -50,7 +50,7 @@
         </button>
 
         <button class="xp-pill-btn" id="topbarXpBtn" data-view-jump="overview" title="Level & XP"><span id="topbarLevelText">Lv.1</span> • <span id="topbarXpText">0 XP</span></button>
-        <button class="ai-orb-btn" id="openAiBtn" title="Sora AI Assistant" aria-label="Sora AI Assistant">
+        <button class="ai-orb-btn" id="openAiBtn" title="Alya AI Assistant" aria-label="Alya AI Assistant">
           <span class="ai-orb-core"></span>
           <span class="ai-orb-label">AI</span>
         </button>
@@ -75,8 +75,8 @@
     <!-- Main Dynamic Content -->
     <main class="main-content" id="mainContent">
       <!-- OVERVIEW / DASHBOARD VIEW -->
-      <section class="view" id="view-overview">
-        <div class="page-header">
+      <section class="view active" id="view-overview">
+        <div class="page-header overview-compact-header">
           <div>
             <h1 class="page-title" data-i18n="overview_title">Haftalik ko'rinish</h1>
             <p class="page-subtitle" data-i18n="overview_sub">Haftalik bajarilish darajasi, fokus vaqti va asosiy maqsadlar</p>
@@ -84,49 +84,110 @@
           <div class="stat-pills" id="overviewStatPills"></div>
         </div>
 
-        
-        <!-- Sora Mentor & RPG Hero Card -->
-        <article class="surface-card mentor-hero-card">
-          <div class="mentor-hero-left">
-            <div class="mentor-avatar-wrap">
-              <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="mentor-avatar-img" />
-            </div>
-            <div class="mentor-speech">
-              <div class="mentor-badge-row">
-                <span class="mentor-tag">Mentor Sora</span>
-                <span class="xp-rank-tag" id="overviewRankTag">Lv.1 • Novice Planner</span>
-                <span class="streak-tag" id="overviewStreakTag">🔥 1d Streak</span>
-              </div>
-              <p class="mentor-message" id="mentorGreetingText">Xush kelibsiz! Bugungi eng muhim vazifadan boshlang va XP yig'ing.</p>
-              <div class="xp-bar-wrap">
-                <div class="xp-bar-labels">
-                  <span id="overviewXpLabel">0 / 150 XP</span>
-                  <span id="overviewXpPct">0%</span>
-                </div>
-                <div class="progress-bar-track"><div class="progress-bar-fill" id="overviewXpFill" style="width:0%"></div></div>
-              </div>
-            </div>
+        <!-- 1. Cinematic Frosted Mentor Banner Card (Matches Mockup 1-to-1) -->
+        <article class="mentor-banner-card" id="mentorBannerCard">
+          <img src="./assets/mentor-banner.webp?v=2.3" alt="Mentor" class="mentor-banner-bg" />
+          <div class="mentor-banner-overlay"></div>
+          <div class="mentor-banner-top-row">
+            <span class="xp-rank-tag" id="overviewRankTag">Lv.1 • Novice Planner</span>
+            <span class="mentor-glass-pill">Alya • Mentor</span>
           </div>
-          <div class="mentor-quests-col">
-            <div class="quests-head" data-i18n="daily_quests">Kunlik topshiriqlar</div>
-            <div class="quests-mini-list" id="overviewQuestsList"></div>
+          <div class="mentor-banner-content">
+            <div class="mentor-banner-spacer"></div>
+            <button type="button" class="mentor-speech-bubble" id="mentorBubbleBtn" title="AI Mentor bilan suhbat">
+              <p class="mentor-bubble-text" id="mentorGreetingText">"Bugun ham diqqatni jamlaymiz, tayyormisiz?"</p>
+              <span class="mentor-bubble-cta">✨ AI suhbat →</span>
+            </button>
+          </div>
+          <div class="mentor-banner-xp">
+            <div class="xp-bar-labels">
+              <span id="overviewXpLabel">0 / 150 XP</span>
+              <span id="overviewXpPct">0%</span>
+            </div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" id="overviewXpFill" style="width:0%"></div></div>
           </div>
         </article>
 
-        <div class="overview-grid">
-          <article class="surface-card overview-ring-card">
+        <!-- 2. Main Frosted Bento Grid -->
+        <div class="overview-grid v22-bento-grid">
+          <!-- Haftalik natija + 5 kunlik seriya (Side-by-side Ring + Day Stepper) -->
+          <article class="surface-card overview-ring-card v22-ring-streak-card">
             <div class="card-head">
-              <h2 data-i18n="weekly_completion">Haftalik natija</h2>
+              <div class="card-head-title">
+                <svg class="duotone-icon" width="19" height="19" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="18" height="16" rx="3" fill="currentColor" opacity="0.2" stroke="#A78BFA" stroke-width="1.8"></rect>
+                  <path d="M8 3v4M16 3v4M3 10h18" stroke="#FFB86B" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+                <h2 data-i18n="weekly_completion">Haftalik natija</h2>
+              </div>
               <span class="muted-label" id="overviewWeekLabel">Dec 14 – Dec 20</span>
             </div>
-            <div class="big-ring-wrap" id="overviewBigRing"></div>
-            <p class="ring-caption" id="overviewTasksDoneText">0 / 0</p>
+            <div class="ring-streak-split">
+              <div class="big-ring-wrap glowing-ring" id="overviewBigRing"></div>
+              <div class="streak-side-col">
+                <div class="streak-headline">
+                  <span class="streak-fire" aria-hidden="true">🔥</span>
+                  <span id="overviewStreakTag">5 kunlik seriya</span>
+                </div>
+                <div class="streak-stepper" id="overviewStreakStepper"></div>
+                <p class="muted-label streak-sub-caption" id="overviewTasksDoneText">0 / 0</p>
+              </div>
+            </div>
           </article>
 
+          <!-- Bugungi vazifalar + Full-Width Frosted Glass '+ Vazifa qo'shish' Button -->
+          <article class="surface-card overview-today-card v22-today-card">
+            <div class="card-head">
+              <h2 data-i18n="todays_tasks">Bugungi vazifalar</h2>
+              <button class="btn-ghost-sm" data-view-jump="tasks" data-i18n="open_board">Doskani ochish →</button>
+            </div>
+            <div class="overview-today-list v22-checklist" id="overviewTodayList"></div>
+            <button type="button" class="glass-add-btn" id="overviewAddTaskBtn">
+              <span>+</span> <span data-i18n="add_task">Vazifa qo'shish</span>
+            </button>
+          </article>
+
+          <!-- Alya AI Assistant Bento Card -->
+          <article class="surface-card overview-ai-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="mini-orb" aria-hidden="true"></span>
+                <h2 data-i18n="ai_assistant_title">Alya AI Assistant</h2>
+              </div>
+              <button class="btn-ghost-sm" id="openAiFromCardBtn" data-i18n="open_chat">Suhbat →</button>
+            </div>
+            <div class="ai-bento-body">
+              <div class="ai-orb-visual" id="overviewAiOrbBtn" role="button" tabindex="0" aria-label="Open Alya AI">
+                <div class="ai-orb-ring"></div>
+                <div class="ai-orb-sphere"></div>
+              </div>
+              <p class="muted-label ai-bento-hint" data-i18n="ai_bento_hint">Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang</p>
+              <div class="ai-chip-row">
+                <button type="button" class="ai-chip-btn" data-ai-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
+                <button type="button" class="ai-chip-btn" data-ai-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
+                <button type="button" class="ai-chip-btn" data-ai-prompt="Vazifa qo'sh: 25 daqiqa chuqur o'qish">➕ Tez vazifa</button>
+              </div>
+              <form class="ai-inline-form" id="overviewAiForm">
+                <input type="text" id="overviewAiInput" class="text-input" placeholder="Alya AI ga yozing..." autocomplete="off" />
+                <button type="submit" class="btn-primary ai-send-btn" aria-label="Send">→</button>
+              </form>
+            </div>
+          </article>
+
+          <!-- Kunlik topshiriqlar (Daily Quests) -->
+          <article class="surface-card overview-quests-card">
+            <div class="card-head">
+              <h2 data-i18n="daily_quests">Kunlik topshiriqlar</h2>
+              <span class="muted-label">RPG XP</span>
+            </div>
+            <div class="quests-mini-list" id="overviewQuestsList"></div>
+          </article>
+
+          <!-- Haftalik faollik -->
           <article class="surface-card overview-activity-card">
             <div class="card-head">
               <div class="card-head-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <svg class="duotone-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                 <h2 data-i18n="weekly_activity">Haftalik faollik</h2>
               </div>
               <span class="muted-label" data-i18n="daily_completion_pct">Kunlik bajarilish %</span>
@@ -134,10 +195,11 @@
             <div class="bar-chart" id="overviewBarChart"></div>
           </article>
 
+          <!-- Haftalik asosiy maqsad -->
           <article class="surface-card overview-focus-card">
             <div class="card-head">
               <div class="card-head-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                <svg class="duotone-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB86B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
                 <h2 data-i18n="weekly_focus">Haftalik asosiy maqsad</h2>
               </div>
               <button class="btn-ghost-sm" id="editFocusBtn" data-i18n="edit">Tahrirlash</button>
@@ -147,32 +209,7 @@
             <ul class="objectives-list" id="weeklyObjectivesList"></ul>
           </article>
 
-
-          <article class="surface-card overview-ai-card">
-            <div class="card-head">
-              <div class="card-head-title">
-                <span class="mini-orb" aria-hidden="true"></span>
-                <h2 data-i18n="ai_assistant_title">Sora AI Assistant</h2>
-              </div>
-              <button class="btn-ghost-sm" id="openAiFromCardBtn" data-i18n="open_chat">Suhbat →</button>
-            </div>
-            <div class="ai-bento-body">
-              <div class="ai-orb-visual" id="overviewAiOrbBtn" role="button" tabindex="0" aria-label="Open Sora AI">
-                <div class="ai-orb-ring"></div>
-                <div class="ai-orb-sphere"></div>
-              </div>
-              <p class="muted-label ai-bento-hint" data-i18n="ai_bento_hint">Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang</p>
-              <div class="ai-chip-row">
-                <button class="ai-chip-btn" data-ai-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
-                <button class="ai-chip-btn" data-ai-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
-              </div>
-              <form class="ai-inline-form" id="overviewAiForm">
-                <input type="text" id="overviewAiInput" class="text-input" placeholder="Sora AI ga yozing..." />
-                <button type="submit" class="btn-primary ai-send-btn" aria-label="Send">→</button>
-              </form>
-            </div>
-          </article>
-
+          <!-- Yutuqlar (Badges) -->
           <article class="surface-card overview-ach-card">
             <div class="card-head">
               <h2 data-i18n="achievements_title">Yutuqlar (Badges)</h2>
@@ -180,19 +217,11 @@
             </div>
             <div class="ach-grid" id="overviewAchGrid"></div>
           </article>
-
-          <article class="surface-card overview-today-card">
-            <div class="card-head">
-              <h2 data-i18n="todays_tasks">Bugungi vazifalar</h2>
-              <button class="btn-ghost-sm" data-view-jump="tasks" data-i18n="open_board">Doskani ochish →</button>
-            </div>
-            <div class="overview-today-list" id="overviewTodayList"></div>
-          </article>
         </div>
       </section>
 
       <!-- TASKS / WEEKLY PLANNER VIEW -->
-      <section class="view active" id="view-tasks">
+      <section class="view" id="view-tasks">
         <div class="tasks-toolbar">
           <div class="week-nav">
             <button class="icon-square-btn" id="prevWeekBtn" aria-label="Previous week">
@@ -545,7 +574,7 @@
 
     <!-- Mobile Floating Frosted Bottom Navigation -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <button class="mobile-nav-item" data-view="overview">
+      <button class="mobile-nav-item active" data-view="overview">
         <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
           <rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.8"></rect>
           <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#FFB86B" opacity="0.28" stroke="#FFB86B" stroke-width="1.8"></rect>
@@ -554,7 +583,7 @@
         </svg>
         <span data-i18n="nav_overview">Umumiy</span>
       </button>
-      <button class="mobile-nav-item active" data-view="tasks">
+      <button class="mobile-nav-item" data-view="tasks">
         <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
           <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"></rect>
           <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFB86B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -702,7 +731,7 @@
         <button class="icon-btn" data-close-modal="celebrationModal" aria-label="Close">✕</button>
       </div>
       <div class="celeb-body">
-        <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="celeb-avatar" />
+        <img src="./assets/mentor-sora.webp?v=2.3" alt="Alya" class="celeb-avatar" />
         <h3 id="celebTitle">Ajoyib natija!</h3>
         <p class="muted-label" id="celebSubtitle"></p>
       </div>
@@ -710,14 +739,14 @@
     </div>
   </div>
 
-  <!-- Sora AI Assistant Modal -->
+  <!-- Alya AI Assistant Modal -->
   <div class="modal-backdrop" id="aiModal" hidden>
     <div class="modal-card ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
       <div class="modal-head">
         <div class="ai-modal-head-left">
-          <img src="./assets/mentor-sora.webp" alt="Sora AI" class="ai-modal-avatar" />
+          <img src="./assets/mentor-sora.webp?v=2.3" alt="Alya AI" class="ai-modal-avatar" />
           <div>
-            <h3 id="aiModalTitle">Sora AI Assistant</h3>
+            <h3 id="aiModalTitle">Alya AI Assistant</h3>
             <span class="muted-label" id="aiModeBadge">Smart Coach • Tayyor</span>
           </div>
         </div>
@@ -742,6 +771,6 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=2.3"></script>
 </body>
 </html>
