@@ -1,5 +1,6 @@
 package com.focusmate.app
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AppOpsManager
 import android.content.Context
@@ -24,6 +25,8 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -32,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private val appUrl = "https://focus-kappa-seven.vercel.app/?app=android"
+    private val REQ_MIC_PERM = 2001
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,16 +93,23 @@ class MainActivity : AppCompatActivity() {
 
         restoreSavedAllowedApps()
         webView.loadUrl(appUrl)
+        handleIncomingIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
         val blockedPkg = intent.getStringExtra(FocusGuardService.EXTRA_BLOCKED_PKG)
         if (!blockedPkg.isNullOrBlank()) {
-            val safePkg = blockedPkg.replace("'", "")
+            val safePkg = JSONObject.quote(blockedPkg)
             webView.post {
                 webView.evaluateJavascript(
-                    "window.onNativeAppBlocked && window.onNativeAppBlocked('$safePkg')",
+                    "window.onNativeAppBlocked && window.onNativeAppBlocked($safePkg)",
                     null
                 )
             }
@@ -110,6 +121,41 @@ class MainActivity : AppCompatActivity() {
                     null
                 )
             }, 350L)
+        }
+        val novaAction = intent.getStringExtra(NovaWakeService.EXTRA_NOVA_ACTION)
+        if (!novaAction.isNullOrBlank()) {
+            val payload = intent.getStringExtra(NovaWakeService.EXTRA_NOVA_PAYLOAD) ?: ""
+            val safeAction = JSONObject.quote(novaAction)
+            val safePayload = JSONObject.quote(payload)
+            webView.postDelayed({
+                webView.evaluateJavascript(
+                    "window.onNovaVoiceCommand && window.onNovaVoiceCommand($safeAction, $safePayload)",
+                    null
+                )
+            }, 350L)
+        }
+        val novaQuery = intent.getStringExtra(NovaWakeService.EXTRA_NOVA_QUERY)
+        if (!novaQuery.isNullOrBlank()) {
+            val safeQuery = JSONObject.quote(novaQuery)
+            webView.postDelayed({
+                webView.evaluateJavascript(
+                    "window.onNovaVoiceQuery && window.onNovaVoiceQuery($safeQuery)",
+                    null
+                )
+            }, 400L)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_MIC_PERM && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            webView.post {
+                webView.evaluateJavascript("window.onNativeMicGranted && window.onNativeMicGranted()", null)
+            }
         }
     }
 
@@ -234,7 +280,7 @@ class MainActivity : AppCompatActivity() {
                 return false
             }
             FloatingDragonService.timerText = timerText.ifBlank { "25:00" }
-            FloatingDragonService.taskTitle = taskTitle.ifBlank { "Liquid Core" }
+            FloatingDragonService.taskTitle = taskTitle.ifBlank { "Nova" }
             val svcIntent = Intent(this@MainActivity, FloatingDragonService::class.java)
             if (enabled) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -255,6 +301,64 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun isFloatingDragonActive(): Boolean = FloatingDragonService.isRunning
+
+        @JavascriptInterface
+        fun hasMicPermission(): Boolean {
+            return ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+
+        @JavascriptInterface
+        fun requestMicPermission() {
+            val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                perms.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            ActivityCompat.requestPermissions(this@MainActivity, perms.toTypedArray(), REQ_MIC_PERM)
+        }
+
+        @JavascriptInterface
+        fun setNovaWakeWord(enabled: Boolean): Boolean {
+            if (enabled) {
+                if (!hasMicPermission()) {
+                    requestMicPermission()
+                    return false
+                }
+                if (!Settings.canDrawOverlays(this@MainActivity)) {
+                    requestOverlayPermission()
+                    return false
+                }
+                val svcIntent = Intent(this@MainActivity, NovaWakeService::class.java)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(svcIntent)
+                } else {
+                    startService(svcIntent)
+                }
+                return true
+            } else {
+                stopService(Intent(this@MainActivity, NovaWakeService::class.java))
+                return true
+            }
+        }
+
+        @JavascriptInterface
+        fun isNovaWakeWordActive(): Boolean = NovaWakeService.isRunning
+
+        @JavascriptInterface
+        fun triggerNovaNow(): Boolean {
+            if (!hasMicPermission()) {
+                requestMicPermission()
+                return false
+            }
+            if (!Settings.canDrawOverlays(this@MainActivity)) {
+                requestOverlayPermission()
+                return false
+            }
+            NovaWakeService.triggerOverlayNow(this@MainActivity)
+            return true
+        }
 
         @JavascriptInterface
         fun hasUsagePermission(): Boolean {

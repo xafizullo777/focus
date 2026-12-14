@@ -214,13 +214,9 @@ class FloatingDragonService : Service() {
         }
         menuTimerView = mTimer
 
-        val btnVoice = makePillButton("🎤 Gemini Live (Ovoz)", "#7857E8") {
+        val btnVoice = makePillButton("✨ Nova (Ovoz)", "#6366F1") {
             toggleMenu(false)
-            val i = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(EXTRA_OPEN_VOICE, true)
-            }
-            startActivity(i)
+            NovaWakeService.triggerOverlayNow(this)
         }
 
         val btnOpen = makePillButton("⚡ FocusMate'ga qaytish", "#2A2444") {

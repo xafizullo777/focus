@@ -1,4 +1,4 @@
-const CACHE = 'focusmate-v18';
+const CACHE = 'focusmate-v19';
 const STATIC_ASSETS = [
   './manifest.json',
   './icon.svg',

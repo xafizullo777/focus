@@ -9,12 +9,12 @@ const PRIO_META = {
 };
 
 const MOODS = {
-  default:  { label: '✨ Liquid Core • Tayyor',    cls: '' },
-  focused:  { label: '⚡ Liquid Core • Diqqat',     cls: 'mood-focused' },
-  happy:    { label: '🌟 Liquid Core • Xursand',    cls: 'mood-happy' },
-  strict:   { label: "🔥 Liquid Core • Qattiqqo'l", cls: 'mood-strict' },
-  thinking: { label: '🔮 Liquid Core • Tahlil',     cls: '' },
-  relaxed:  { label: '☕ Liquid Core • Dam olish',  cls: 'mood-happy' }
+  default:  { label: '✨ Nova • Tayyor',    cls: '' },
+  focused:  { label: '⚡ Nova • Diqqat',     cls: 'mood-focused' },
+  happy:    { label: '🌟 Nova • Xursand',    cls: 'mood-happy' },
+  strict:   { label: "🔥 Nova • Qattiqqo'l", cls: 'mood-strict' },
+  thinking: { label: '🔮 Nova • Tahlil',     cls: '' },
+  relaxed:  { label: '☕ Nova • Dam olish',  cls: 'mood-happy' }
 };
 
 const DEFAULT_STUDY_APPS = [
@@ -474,7 +474,7 @@ function renderChat() {
     }
     return `
       <div class="msg-row alya">
-        <img src="./assets/dragon-avatar.webp?v=1.8" alt="Liquid Core" class="msg-avatar" />
+        <img src="./assets/dragon-avatar.webp?v=1.9" alt="Nova" class="msg-avatar" />
         <div class="msg-bubble">${escapeHtml(m.text)}</div>
       </div>
       ${actionHtml}
@@ -741,7 +741,7 @@ function updateFocusUI() {
   document.getElementById('focusDigits').textContent = str;
   document.getElementById('hudTimerText').textContent = str;
   if (isNativeAndroid() && typeof window.AndroidFocus.updateFloatingTimer === 'function') {
-    try { window.AndroidFocus.updateFloatingTimer(str, focus.taskTitle || 'Liquid Core'); } catch {}
+    try { window.AndroidFocus.updateFloatingTimer(str, focus.taskTitle || 'Nova'); } catch {}
   }
   document.getElementById('hudTimerBtn').classList.toggle('running', focus.running);
 
@@ -1245,7 +1245,7 @@ async function sendUserMessage(rawText) {
     setMood('thinking');
     const stats = computeStats();
     const pending = state.tasks.filter(t => getTaskPct(t) < 100).map(t => `${t.title} (${PRIO_META[t.priority].short}, ${getTaskPct(t)}%)`).join('; ') || 'yoq';
-    const sys = `You are Liquid Core, a sharp, loyal, supportive AI study companion inside FocusMate.
+    const sys = `You are Nova, a sharp, loyal, supportive AI study companion inside FocusMate.
 Reply concisely in Uzbek (2-3 short sentences).
 Study track: ${state.studyTrack}. Level ${getLevelInfo(state.xp).level}, ${state.xp} XP, ${state.streak}-day streak.
 Today's task completion: ${stats.donePct}% done, ${stats.remainPct}% remaining. Strict Lock is ${state.strictLock ? 'ON' : 'OFF'}. Pending tasks: ${pending}.
@@ -1256,7 +1256,7 @@ If suggesting a timer, append [FOCUS:25] (or 15, 50, 5). If user asks to add a t
     const box = document.getElementById('chatMessages');
     const typing = document.createElement('div');
     typing.className = 'msg-row alya';
-    typing.innerHTML = `<img src="./assets/dragon-avatar.webp?v=1.8" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
+    typing.innerHTML = `<img src="./assets/dragon-avatar.webp?v=1.9" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
 
@@ -1459,25 +1459,25 @@ document.getElementById('floatingDragonBtn').addEventListener('click', () => {
   if (isNativeAndroid()) {
     if (typeof window.AndroidFocus.setFloatingDragon !== 'function') {
       playDragonAnim('strict', 'fire', 1200);
-      showToast("⚠️ Eski APK (v1.5)! GitHub Actions'dan yangi v1.8 FocusMate.apk ni o'rnating.");
+      showToast("⚠️ Eski APK (v1.5)! GitHub Actions'dan yangi v1.9 FocusMate.apk ni o'rnating.");
       return;
     }
     const currentlyOn = window.AndroidFocus.isFloatingDragonActive();
-    const ok = window.AndroidFocus.setFloatingDragon(!currentlyOn, formatClock(focus.remaining), focus.taskTitle || 'Liquid Core');
+    const ok = window.AndroidFocus.setFloatingDragon(!currentlyOn, formatClock(focus.remaining), focus.taskTitle || 'Nova');
     if (!currentlyOn && !ok) {
       showToast('Ruxsat bering: FocusMate → "Ustidan chiqish" ni yoqing!');
       return;
     }
     playDragonAnim(!currentlyOn ? 'dash' : 'star', 'star', 1200);
     setTimeout(syncFloatingBtnUI, 250);
-    showToast(!currentlyOn ? '🫧 Liquid Core endi barcha ilovalar ustida suzadi!' : 'Suzuvchi oyna yopildi');
+    showToast(!currentlyOn ? '🫧 Nova endi barcha ilovalar ustida suzadi!' : 'Suzuvchi oyna yopildi');
   } else {
     playDragonAnim('spin', 'star', 1100);
-    showToast("🫧 Boshqa ilovalar ustida suzish uchun FocusMate.apk (v1.8) ni o'rnating!");
+    showToast("🫧 Boshqa ilovalar ustida suzish uchun FocusMate.apk (v1.9) ni o'rnating!");
   }
 });
 
-/* Smooth touch-drag for Liquid Core inside the app */
+/* Smooth touch-drag for Nova inside the app */
 (function initInAppCoreDrag() {
   const stage = document.getElementById('companionStage');
   const app = document.getElementById('appStage');
@@ -1685,3 +1685,118 @@ function initApp() {
 }
 
 initApp();
+
+
+// ===== NOVA WAKE-WORD & GEMINI OVERLAY BRIDGE (v1.9) =====
+(function initNovaWakeBridge() {
+  const novaBtn = document.getElementById('novaWakeBtn');
+
+  function syncNovaBtnState() {
+    if (!novaBtn) return;
+    const active = !!(window.AndroidFocus && typeof window.AndroidFocus.isNovaWakeWordActive === 'function' && window.AndroidFocus.isNovaWakeWordActive());
+    novaBtn.classList.toggle('active', active);
+    novaBtn.textContent = active ? '✨ Nova: ON' : '✨ Nova';
+  }
+
+  if (novaBtn) {
+    novaBtn.addEventListener('click', () => {
+      if (!window.AndroidFocus || typeof window.AndroidFocus.setNovaWakeWord !== 'function') {
+        if (typeof showToast === 'function') {
+          showToast("✨ 'Nova' ovozli chaqiruvi uchun GitHub Actions'dan yangi FocusMate.apk (v1.9) ni o'rnating!");
+        }
+        return;
+      }
+      const currentlyActive = window.AndroidFocus.isNovaWakeWordActive();
+      const next = !currentlyActive;
+      const ok = window.AndroidFocus.setNovaWakeWord(next);
+      if (next && !ok) {
+        if (typeof showToast === 'function') {
+          showToast("🎙️ Mikrofon va 'Ustidan chiqish' ruxsatlarini yoqing, so'ng yana bosing!");
+        }
+      } else if (next && ok) {
+        if (typeof showToast === 'function') {
+          showToast("✨ Nova yoqildi! Endi xohlagan joyda 'Nova' deb chaqiring.");
+        }
+      } else {
+        if (typeof showToast === 'function') {
+          showToast("Nova fon tinglashi o'chirildi.");
+        }
+      }
+      setTimeout(syncNovaBtnState, 250);
+    });
+    setTimeout(syncNovaBtnState, 600);
+  }
+
+  window.onNativeMicGranted = function () {
+    if (window.AndroidFocus && typeof window.AndroidFocus.setNovaWakeWord === 'function') {
+      const ok = window.AndroidFocus.setNovaWakeWord(true);
+      if (ok && typeof showToast === 'function') {
+        showToast("✨ Nova yoqildi! Endi 'Nova' deb chaqiring.");
+      }
+      setTimeout(syncNovaBtnState, 250);
+    }
+  };
+
+  window.onNovaVoiceCommand = function (action, payload) {
+    try {
+      if (action === 'START_TIMER') {
+        const mins = parseInt(payload, 10);
+        if (!isNaN(mins) && mins >= 1 && mins <= 180 && typeof state !== 'undefined') {
+          state.timerDuration = mins * 60;
+          state.timerRemaining = mins * 60;
+        }
+        if (typeof startTimer === 'function') startTimer();
+        else {
+          const btn = document.getElementById('timerToggleBtn') || document.getElementById('startFocusBtn');
+          if (btn) btn.click();
+        }
+        if (typeof showToast === 'function') showToast(`⏱ Nova: ${payload || 25} daqiqalik taymer boshlandi!`);
+      } else if (action === 'PAUSE_TIMER') {
+        if (typeof pauseTimer === 'function') pauseTimer();
+        if (typeof showToast === 'function') showToast("⏸ Nova: Taymer to'xtatildi.");
+      } else if (action === 'LOCK_ON') {
+        const lockBtn = document.getElementById('lockToggleBtn');
+        if (lockBtn && !lockBtn.classList.contains('active')) lockBtn.click();
+        if (typeof showToast === 'function') showToast("🔒 Nova: Qattiq Qulf yoqildi!");
+      } else if (action === 'LOCK_OFF') {
+        if (typeof showToast === 'function') showToast("🔓 Qulfni ochish uchun vazifani tugating yoki 5s ushlab turing.");
+      } else if (action === 'OPEN_STATS') {
+        const statsBtn = document.getElementById('statsModalBtn');
+        if (statsBtn) statsBtn.click();
+      } else if (action === 'ADD_TASK' && payload) {
+        if (typeof state !== 'undefined' && Array.isArray(state.tasks)) {
+          state.tasks.unshift({
+            id: 't_' + Date.now(),
+            title: payload,
+            priority: 'high',
+            durationMin: 25,
+            elapsedSec: 0,
+            progress: 0,
+            completed: false
+          });
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderTasks === 'function') renderTasks();
+          if (typeof showToast === 'function') showToast(`✅ Nova vazifa qo'shdi: ${payload}`);
+        }
+      } else if (action === 'FOCUS_HOME') {
+        if (typeof showToast === 'function') showToast("⚡ Nova: FocusMate ochildi!");
+      }
+    } catch (e) {
+      console.warn('Nova voice command error:', e);
+    }
+  };
+
+  window.onNovaVoiceQuery = function (queryText) {
+    if (!queryText) return;
+    try {
+      const input = document.getElementById('chatInput');
+      const sendBtn = document.getElementById('sendBtn');
+      if (input && sendBtn) {
+        input.value = queryText;
+        sendBtn.click();
+      }
+    } catch (e) {
+      console.warn('Nova voice query error:', e);
+    }
+  };
+})();

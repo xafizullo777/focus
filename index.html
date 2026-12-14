@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FocusMate — Shaxsiy O'qish Yordamchisi</title>
-  <meta name="description" content="FocusMate v1.5 — Android ilova qulfi, o'rnatilgan dars ilovalari paneli, Liquid Core kompanioni, Task va Statistika rejimlari." />
+  <meta name="description" content="FocusMate v1.5 — Android ilova qulfi, o'rnatilgan dars ilovalari paneli, Nova kompanioni, Task va Statistika rejimlari." />
   <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/dragon-avatar.webp?v=1.8" />
+  <link rel="apple-touch-icon" href="./assets/dragon-avatar.webp?v=1.9" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.8" />
+  <link rel="stylesheet" href="./styles.css?v=1.9" />
 </head>
 <body>
   <div class="app-stage" id="appStage">
@@ -79,7 +79,8 @@
           <button type="button" class="lock-toggle-pill active" id="strictLockToggleBtn" title="Qattiq Qulf Rejimi">
             <span id="strictLockLabel">🔒 Qattiq Qulf: ON</span>
           </button>
-          <button type="button" class="float-pill-btn" id="floatingDragonBtn" title="Boshqa ilovalar ustida suzuvchi Liquid Core">🫧 Suzuvchi</button>
+          <button type="button" class="float-pill-btn" id="floatingDragonBtn" title="Boshqa ilovalar ustida suzuvchi Nova">🫧 Suzuvchi</button>
+          <button class="nova-wake-pill" id="novaWakeBtn" type="button" title="Nova ovozli chaqiruv (Hey Nova)">✨ Nova</button>
         </div>
         <div class="study-dock-head-btns">
           <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova tanlash / qo'shish">＋</button>
@@ -89,13 +90,13 @@
       <div class="study-dock-grid" id="studyDockGrid"></div>
     </section>
 
-    <!-- Always-Visible Floating Liquid Core Companion -->
-    <div class="companion-stage anim-idle" id="companionStage" role="button" tabindex="0" aria-label="Liquid Core Companion">
+    <!-- Always-Visible Floating Nova Companion -->
+    <div class="companion-stage anim-idle" id="companionStage" role="button" tabindex="0" aria-label="Nova Companion">
       <div class="companion-aura" id="companionAura"></div>
       <div class="dragon-voice-ring"></div>
       <div class="dragon-particles" id="dragonParticles"></div>
-      <img src="./assets/dragon-companion.webp?v=1.8" alt="Liquid Core" class="companion-sprite" id="companionSprite" />
-      <div class="companion-tag" id="companionTag">✨ Liquid Core • Tayyor</div>
+      <img src="./assets/dragon-companion.webp?v=1.9" alt="Nova" class="companion-sprite" id="companionSprite" />
+      <div class="companion-tag" id="companionTag">✨ Nova • Tayyor</div>
     </div>
 
     <!-- Option 1: Transparent Floating Chat Overlay -->
@@ -442,6 +443,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=1.8"></script>
+  <script src="./app.js?v=1.9"></script>
 </body>
 </html>
