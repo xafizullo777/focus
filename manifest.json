@@ -1,0 +1,18 @@
+{
+  "name": "FocusWeek — Weekly Planner & Habit Tracker",
+  "short_name": "FocusWeek",
+  "description": "Minimalist weekly planner, Pomodoro focus timer, habit tracker, and analytics.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b101b",
+  "theme_color": "#0b101b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

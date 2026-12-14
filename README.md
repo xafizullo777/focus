@@ -1,15 +1,18 @@
-# FocusWeek — Weekly Planner & Habit Tracker
+# FocusWeek v1.2 — Deep Slate & Sapphire Blue
 
-Minimalist, responsive weekly planner, habit tracker, reusable templates, and analytics web app built with pure HTML, CSS, and JavaScript (zero build step, GitHub Pages ready).
+Minimalist, PWA-ready weekly planner, Pomodoro deep-focus timer, habit tracker, GitHub-style streak heatmap, and UZ/EN bilingual web app.
 
-## Features
-- **Weekly Tasks Board**: Day-by-day columns with live SVG progress rings, priority pills (`High`, `Med`, `Low`), filters, search, and auto-saved **Daily Notes**.
-- **Habits & Templates**: Mon–Sun habit tracker grid, weekly completion bars, reusable schedule templates (`Apply Template`), and **Past Weeks Archive**.
-- **Overview & Analytics**: Weekly completion ring, daily activity bar chart, weekly focus objectives, consistency sparkline, and priority breakdown.
-- **Themes & Mobile Ready**: Dark / Light mode toggle, Sage Green & Rose Coral accents, responsive mobile bottom navigation, and `localStorage` persistence.
+## What's New in v1.2
+- **Deep Slate + Electric/Sapphire Blue** default design (Dark & Light modes, plus Cyan, Sage, and Rose accent options).
+- **Pomodoro / Deep Focus Timer** (`25/5`, `50/10`, `15/3`, `5m Break`) directly linked to tasks with sound notification and logged focus minutes.
+- **Edit Tasks & 1-Tap Carry-Over** (move unfinished tasks to the next day with one tap) + mobile floating `+` quick-add button.
+- **UZ / EN Language Switcher** in the header and Settings.
+- **12-Week GitHub-Style Activity Heatmap** in Analytics.
+- **PWA Support** (`manifest.json` + `sw.js` + `icon.svg`) — install directly to your phone's home screen.
+- **Backup & Optional Supabase Sync** panel in Settings (JSON export/import + optional Supabase REST table sync).
 
-## GitHub Pages orqali ishga tushirish
-1. GitHub'da yangi **Public** repository yarating (masalan: `focusweek`).
-2. Ushbu papkadagi barcha fayllarni (`index.html`, `styles.css`, `app.js`, `README.md`, `.nojekyll`) repository ildiziga yuklang.
-3. **Settings → Pages → Branch: `main` / `/ (root)` → Save** tugmasini bosing.
-4. 1–2 daqiqada sayt `https://<username>.github.io/<repo-name>/` manzilida ishga tushadi.
+## Updating via Codespaces
+Upload `focusweek-v1.2.zip` to Codespaces and run:
+```bash
+bash update.sh
+```

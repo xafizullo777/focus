@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-accent="sage">
+<html lang="uz" data-theme="dark" data-accent="blue">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FocusWeek — Weekly Planner & Habit Tracker</title>
-  <meta name="description" content="Minimalist weekly task planner, habit tracker, reusable templates, and analytics." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FocusWeek — Weekly Planner &amp; Habit Tracker</title>
+  <meta name="description" content="Minimalist weekly task planner, Pomodoro focus timer, habit tracker, streak heatmap, and analytics." />
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -15,10 +21,10 @@
     <!-- Top Desktop / Mobile Header -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="#tasks" class="brand" data-nav="tasks">
+        <a href="#tasks" class="brand" data-view="tasks">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="currentColor" opacity="0.2"/>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="currentColor" opacity="0.22"/>
               <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" stroke="currentColor" stroke-width="1.8"/>
               <path d="M9 11.5L11.2 13.7L15.5 9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -27,16 +33,24 @@
         </a>
 
         <nav class="desktop-nav" aria-label="Main navigation">
-          <button class="nav-tab" data-view="overview">Overview</button>
-          <button class="nav-tab active" data-view="tasks">Tasks</button>
-          <button class="nav-tab" data-view="habits">Habits</button>
-          <button class="nav-tab" data-view="analytics">Analytics</button>
-          <button class="nav-tab" data-view="settings">Settings</button>
+          <button class="nav-tab" data-view="overview" data-i18n="nav_overview">Umumiy</button>
+          <button class="nav-tab active" data-view="tasks" data-i18n="nav_tasks">Vazifalar</button>
+          <button class="nav-tab" data-view="habits" data-i18n="nav_habits">Odatlar</button>
+          <button class="nav-tab" data-view="analytics" data-i18n="nav_analytics">Statistika</button>
+          <button class="nav-tab" data-view="settings" data-i18n="nav_settings">Sozlamalar</button>
         </nav>
       </div>
 
       <div class="topbar-right">
-        <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026 • Week 51</div>
+        <button class="timer-pill-btn" id="openPomodoroBtn" title="Deep Focus Timer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5"></path><path d="M9 2h6"></path></svg>
+          <span id="topbarTimerText">25:00</span>
+        </button>
+
+        <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026</div>
+
+        <button class="lang-pill-btn" id="langQuickToggle" title="Switch Language">UZ</button>
+
         <button class="icon-btn" id="themeQuickToggle" title="Toggle Dark/Light theme" aria-label="Toggle theme">
           <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
             <circle cx="12" cy="12" r="4"></circle>
@@ -46,14 +60,8 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          <span class="notif-dot"></span>
-        </button>
-        <button class="avatar-btn" id="avatarBtn" data-view-jump="settings" title="Settings">EM</button>
+
+        <button class="avatar-btn" id="avatarBtn" data-view-jump="settings" title="Settings">XM</button>
       </div>
     </header>
 
@@ -63,8 +71,8 @@
       <section class="view" id="view-overview">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Weekly Overview</h1>
-            <p class="page-subtitle">Your completion summary, daily momentum, and core focus for the week</p>
+            <h1 class="page-title" data-i18n="overview_title">Haftalik ko'rinish</h1>
+            <p class="page-subtitle" data-i18n="overview_sub">Haftalik bajarilish darajasi, fokus vaqti va asosiy maqsadlar</p>
           </div>
           <div class="stat-pills" id="overviewStatPills"></div>
         </div>
@@ -72,20 +80,20 @@
         <div class="overview-grid">
           <article class="surface-card overview-ring-card">
             <div class="card-head">
-              <h2>Weekly Completion</h2>
+              <h2 data-i18n="weekly_completion">Haftalik natija</h2>
               <span class="muted-label" id="overviewWeekLabel">Dec 14 – Dec 20</span>
             </div>
             <div class="big-ring-wrap" id="overviewBigRing"></div>
-            <p class="ring-caption" id="overviewTasksDoneText">0 / 0 Tasks Done</p>
+            <p class="ring-caption" id="overviewTasksDoneText">0 / 0</p>
           </article>
 
           <article class="surface-card overview-activity-card">
             <div class="card-head">
               <div class="card-head-title">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                <h2>Weekly Activity</h2>
+                <h2 data-i18n="weekly_activity">Haftalik faollik</h2>
               </div>
-              <span class="muted-label">Daily completion %</span>
+              <span class="muted-label" data-i18n="daily_completion_pct">Kunlik bajarilish %</span>
             </div>
             <div class="bar-chart" id="overviewBarChart"></div>
           </article>
@@ -94,19 +102,19 @@
             <div class="card-head">
               <div class="card-head-title">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
-                <h2>Weekly Focus</h2>
+                <h2 data-i18n="weekly_focus">Haftalik asosiy maqsad</h2>
               </div>
-              <button class="btn-ghost-sm" id="editFocusBtn">Edit</button>
+              <button class="btn-ghost-sm" id="editFocusBtn" data-i18n="edit">Tahrirlash</button>
             </div>
             <div class="focus-goal-title" id="weeklyFocusTitle">Launch UI Redesign</div>
-            <div class="focus-badge" id="weeklyFocusBadge">4 of 5 Objectives Met</div>
+            <div class="focus-badge" id="weeklyFocusBadge">4 / 5</div>
             <ul class="objectives-list" id="weeklyObjectivesList"></ul>
           </article>
 
           <article class="surface-card overview-today-card">
             <div class="card-head">
-              <h2>Today's Priority Tasks</h2>
-              <button class="btn-ghost-sm" data-view-jump="tasks">Open Board →</button>
+              <h2 data-i18n="todays_tasks">Bugungi vazifalar</h2>
+              <button class="btn-ghost-sm" data-view-jump="tasks" data-i18n="open_board">Doskani ochish →</button>
             </div>
             <div class="overview-today-list" id="overviewTodayList"></div>
           </article>
@@ -124,24 +132,24 @@
             <button class="icon-square-btn" id="nextWeekBtn" aria-label="Next week">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
-            <button class="btn-outline-sm" id="todayBtn">Today</button>
+            <button class="btn-outline-sm" id="todayBtn" data-i18n="today">Bugun</button>
           </div>
 
           <div class="tasks-controls">
             <div class="filter-group" role="tablist" aria-label="Task filters">
-              <button class="filter-pill active" data-filter="all">All</button>
-              <button class="filter-pill" data-filter="High">High Priority</button>
-              <button class="filter-pill" data-filter="completed">Completed</button>
+              <button class="filter-pill active" data-filter="all" data-i18n="filter_all">Barchasi</button>
+              <button class="filter-pill" data-filter="High" data-i18n="filter_high">Muhim</button>
+              <button class="filter-pill" data-filter="completed" data-i18n="filter_done">Bajarilgan</button>
             </div>
 
             <div class="search-wrap">
               <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="search" id="taskSearchInput" class="search-input" placeholder="Search tasks..." aria-label="Search tasks" />
+              <input type="search" id="taskSearchInput" class="search-input" placeholder="Vazifa qidirish..." aria-label="Search tasks" />
             </div>
 
             <button class="btn-primary" id="addTaskBtn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              Add Task
+              <span data-i18n="add_task">Vazifa qo'shish</span>
             </button>
           </div>
         </div>
@@ -153,7 +161,7 @@
         <div class="planner-layout">
           <div class="days-grid" id="daysGrid"></div>
           <button class="weekend-rail" id="weekendRailBtn" aria-label="Toggle Friday to Sunday">
-            <span class="rail-label" id="weekendRailLabel">Fri – Sun</span>
+            <span class="rail-label" id="weekendRailLabel">Jum – Yak</span>
             <span class="rail-arrow">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </span>
@@ -165,8 +173,8 @@
       <section class="view" id="view-habits">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Habits &amp; Templates</h1>
-            <p class="page-subtitle">Track recurring routines and apply reusable weekly presets</p>
+            <h1 class="page-title" data-i18n="habits_title">Odatlar va Shablonlar</h1>
+            <p class="page-subtitle" data-i18n="habits_sub">Kunlik odatlarni kuzating va tayyor haftalik rejimlarni qo'llang</p>
           </div>
           <div class="stat-pills" id="habitsStatPills"></div>
         </div>
@@ -178,32 +186,20 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><path d="M9 14l2 2 4-4"></path></svg>
               </span>
               <div>
-                <h2>Habit Tracker</h2>
-                <p class="muted-label">Weekly routine completion</p>
+                <h2 data-i18n="habit_tracker">Odatlar jadvali</h2>
+                <p class="muted-label" data-i18n="habit_tracker_sub">Haftalik bajarilish holati</p>
               </div>
             </div>
             <div class="habit-head-actions">
-              <span class="progress-summary-pill" id="habitTotalBadge">Total Progress: 76% • 32/42 Completed</span>
-              <button class="btn-outline-sm" id="addHabitBtn">+ New Habit</button>
+              <span class="progress-summary-pill" id="habitTotalBadge"></span>
+              <button class="btn-outline-sm" id="addHabitBtn" data-i18n="new_habit">+ Yangi odat</button>
             </div>
           </div>
 
           <div class="habit-table-wrap">
             <table class="habit-table">
               <thead>
-                <tr>
-                  <th>Habit</th>
-                  <th>Category</th>
-                  <th class="center">Mon</th>
-                  <th class="center">Tue</th>
-                  <th class="center">Wed</th>
-                  <th class="center">Thu</th>
-                  <th class="center">Fri</th>
-                  <th class="center">Sat</th>
-                  <th class="center">Sun</th>
-                  <th>Progress</th>
-                  <th class="center"></th>
-                </tr>
+                <tr id="habitTableHeader"></tr>
               </thead>
               <tbody id="habitTableBody"></tbody>
             </table>
@@ -221,11 +217,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="22" x2="9" y2="10"></line></svg>
                 </span>
                 <div>
-                  <h2>Weekly Templates</h2>
-                  <p class="muted-label">Reusable schedule presets</p>
+                  <h2 data-i18n="weekly_templates">Haftalik shablonlar</h2>
+                  <p class="muted-label" data-i18n="templates_sub">Qayta ishlatiladigan tayyor rejalar</p>
                 </div>
               </div>
-              <button class="btn-ghost-sm" id="createTemplateBtn">+ Create</button>
+              <button class="btn-ghost-sm" id="createTemplateBtn" data-i18n="create_btn">+ Yaratish</button>
             </div>
             <div class="templates-grid" id="templatesGrid"></div>
           </article>
@@ -237,11 +233,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                 </span>
                 <div>
-                  <h2>Past Weeks Archive</h2>
-                  <p class="muted-label">Previous weekly completion rates</p>
+                  <h2 data-i18n="past_archive">O'tgan haftalar arxivi</h2>
+                  <p class="muted-label" data-i18n="archive_sub">Avvalgi haftalik natijalar</p>
                 </div>
               </div>
-              <button class="btn-ghost-sm" id="archiveCurrentWeekBtn">Save Current</button>
+              <button class="btn-ghost-sm" id="archiveCurrentWeekBtn" data-i18n="save_current">Hozirgisini saqlash</button>
             </div>
             <div class="archive-list" id="archiveList"></div>
           </article>
@@ -252,33 +248,54 @@
       <section class="view" id="view-analytics">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Analytics</h1>
-            <p class="page-subtitle">Consistency trends, priority balance, and productivity velocity</p>
+            <h1 class="page-title" data-i18n="analytics_title">Statistika va Streak</h1>
+            <p class="page-subtitle" data-i18n="analytics_sub">Barqarorlik, fokus vaqti va 12 haftalik faollik xaritasi</p>
           </div>
         </div>
 
         <div class="analytics-grid">
           <article class="surface-card analytics-kpi-card">
-            <span class="muted-label">Weekly Consistency</span>
+            <span class="muted-label" data-i18n="weekly_consistency">Haftalik barqarorlik</span>
             <div class="kpi-row">
               <strong class="kpi-value" id="analyticsConsistencyVal">92%</strong>
-              <span class="kpi-delta positive">+6% vs last week</span>
+              <span class="kpi-delta positive" id="analyticsFocusTotal">0 min fokus</span>
             </div>
             <div class="sparkline-wrap" id="analyticsSparkline"></div>
           </article>
 
           <article class="surface-card">
             <div class="card-head">
-              <h2>Completion by Priority</h2>
-              <span class="muted-label">This week</span>
+              <h2 data-i18n="completion_by_priority">Muhimlik bo'yicha natija</h2>
+              <span class="muted-label" data-i18n="this_week">Shu hafta</span>
             </div>
             <div class="priority-bars" id="analyticsPriorityBars"></div>
           </article>
 
           <article class="surface-card full-span">
+            <div class="card-head wrap-head">
+              <div>
+                <h2 data-i18n="heatmap_title">12 haftalik faollik xaritasi (Streak Heatmap)</h2>
+                <p class="muted-label" data-i18n="heatmap_sub">Har bir katakcha kunlik vazifa va odatlar faolligini ko'rsatadi</p>
+              </div>
+              <div class="heatmap-legend">
+                <span class="muted-label" data-i18n="less">Kam</span>
+                <span class="hm-cell lvl-0"></span>
+                <span class="hm-cell lvl-1"></span>
+                <span class="hm-cell lvl-2"></span>
+                <span class="hm-cell lvl-3"></span>
+                <span class="hm-cell lvl-4"></span>
+                <span class="muted-label" data-i18n="more">Ko'p</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll">
+              <div class="heatmap-grid" id="analyticsHeatmap"></div>
+            </div>
+          </article>
+
+          <article class="surface-card full-span">
             <div class="card-head">
-              <h2>Day-by-Day Performance</h2>
-              <span class="muted-label">Completed vs. Planned</span>
+              <h2 data-i18n="day_by_day">Kunlik samaradorlik</h2>
+              <span class="muted-label" data-i18n="completed_vs_planned">Bajarilgan / Rejalashtirilgan</span>
             </div>
             <div class="daily-perf-grid" id="analyticsDailyGrid"></div>
           </article>
@@ -289,18 +306,30 @@
       <section class="view" id="view-settings">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Settings</h1>
-            <p class="page-subtitle">Customize appearance, accent color, profile, and local data backup</p>
+            <h1 class="page-title" data-i18n="settings_title">Sozlamalar</h1>
+            <p class="page-subtitle" data-i18n="settings_sub">Dizayn, til, ilovani o'rnatish va ma'lumotlarni zaxiralash</p>
           </div>
         </div>
 
         <div class="settings-grid">
           <article class="surface-card">
-            <h2 class="settings-section-title">Appearance</h2>
+            <h2 class="settings-section-title" data-i18n="appearance">Ko'rinish va Til</h2>
+
             <div class="setting-row">
               <div>
-                <div class="setting-label">Color Mode</div>
-                <div class="muted-label">Switch between dark workspace and clean light mode</div>
+                <div class="setting-label" data-i18n="language_label">Interfeys tili</div>
+                <div class="muted-label" data-i18n="language_sub">O'zbekcha va Inglizcha o'rtasida almashish</div>
+              </div>
+              <div class="segmented-control">
+                <button class="seg-btn active" data-set-lang="uz">O'zbek</button>
+                <button class="seg-btn" data-set-lang="en">English</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="color_mode">Rang rejimi</div>
+                <div class="muted-label" data-i18n="color_mode_sub">Tungi (Dark) yoki Kunduzgi (Light) ko'rinish</div>
               </div>
               <div class="segmented-control">
                 <button class="seg-btn active" data-set-theme="dark">Dark</button>
@@ -310,14 +339,20 @@
 
             <div class="setting-row">
               <div>
-                <div class="setting-label">Accent Color</div>
-                <div class="muted-label">Choose your primary highlight hue</div>
+                <div class="setting-label" data-i18n="accent_color">Asosiy rang</div>
+                <div class="muted-label" data-i18n="accent_color_sub">Saytning asosiy aksent rangini tanlang</div>
               </div>
               <div class="accent-picker">
-                <button class="accent-swatch active" data-set-accent="sage" title="Sage Green">
+                <button class="accent-swatch active" data-set-accent="blue">
+                  <span class="swatch-dot" style="background:#3b82f6"></span> Blue
+                </button>
+                <button class="accent-swatch" data-set-accent="cyan">
+                  <span class="swatch-dot" style="background:#06b6d4"></span> Cyan
+                </button>
+                <button class="accent-swatch" data-set-accent="sage">
                   <span class="swatch-dot" style="background:#a3c98c"></span> Sage
                 </button>
-                <button class="accent-swatch" data-set-accent="rose" title="Rose Coral">
+                <button class="accent-swatch" data-set-accent="rose">
                   <span class="swatch-dot" style="background:#f299a7"></span> Rose
                 </button>
               </div>
@@ -325,95 +360,139 @@
           </article>
 
           <article class="surface-card">
-            <h2 class="settings-section-title">Profile &amp; Backup</h2>
+            <h2 class="settings-section-title" data-i18n="profile_backup">Profil, PWA va Zaxira</h2>
+
             <div class="setting-row">
               <div>
-                <div class="setting-label">Profile Initials</div>
-                <div class="muted-label">Shown in the top-right avatar badge</div>
+                <div class="setting-label" data-i18n="profile_initials">Profil harflari</div>
+                <div class="muted-label" data-i18n="profile_initials_sub">Yuqori o'ng burchakdagi avatar belgisi</div>
               </div>
               <div class="inline-form">
-                <input type="text" id="initialsInput" maxlength="2" class="text-input sm" value="EM" />
-                <button class="btn-outline-sm" id="saveInitialsBtn">Save</button>
+                <input type="text" id="initialsInput" maxlength="2" class="text-input sm" value="XM" />
+                <button class="btn-outline-sm" id="saveInitialsBtn" data-i18n="save">Saqlash</button>
               </div>
             </div>
 
             <div class="setting-row">
               <div>
-                <div class="setting-label">Export / Reset Local Data</div>
-                <div class="muted-label">All changes are automatically saved in your browser</div>
+                <div class="setting-label" data-i18n="install_pwa_label">Ilova sifatida o'rnatish (PWA)</div>
+                <div class="muted-label" data-i18n="install_pwa_sub">Telefon bosh ekraniga haqiqiy ilovadek qo'shing</div>
               </div>
-              <div class="inline-form">
+              <button class="btn-primary" id="installPwaBtn" data-i18n="install_btn">O'rnatish</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="backup_label">Ma'lumotlarni eksport / import qilish</div>
+                <div class="muted-label" data-i18n="backup_sub">Barcha ma'lumotlar brauzerda avtomatik saqlanadi</div>
+              </div>
+              <div class="inline-form wrap-inline">
                 <button class="btn-outline-sm" id="exportDataBtn">Export JSON</button>
-                <button class="btn-danger-sm" id="resetDataBtn">Reset Demo</button>
+                <label class="btn-outline-sm file-btn-label">
+                  Import JSON
+                  <input type="file" id="importDataInput" accept="application/json" hidden />
+                </label>
+                <button class="btn-danger-sm" id="resetDataBtn" data-i18n="reset_demo">Tiklash</button>
               </div>
+            </div>
+          </article>
+
+          <article class="surface-card full-span">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="cloud_sync_title">Bulutli sinxronizatsiya (Supabase — Ixtiyoriy)</h2>
+                <p class="muted-label" data-i18n="cloud_sync_sub">Keyinchalik telefon va kompyuter o'rtasida sinxronlash uchun Supabase URL va Anon Key kiritishingiz mumkin</p>
+              </div>
+              <span class="stat-pill" id="syncStatusPill">Local Only</span>
+            </div>
+            <div class="cloud-grid">
+              <label class="field">
+                <span>Supabase Project URL</span>
+                <input type="url" id="sbUrlInput" class="text-input" placeholder="https://xxxx.supabase.co" />
+              </label>
+              <label class="field">
+                <span>Supabase Anon Key</span>
+                <input type="password" id="sbKeyInput" class="text-input" placeholder="eyJhbGciOi..." />
+              </label>
+              <label class="field">
+                <span>Sync ID</span>
+                <input type="text" id="sbSyncIdInput" class="text-input" placeholder="xafizullo-focusweek" />
+              </label>
+            </div>
+            <div class="inline-form" style="margin-top:14px;flex-wrap:wrap;">
+              <button class="btn-outline-sm" id="saveCloudConfigBtn" data-i18n="save_cloud">Sozlamani saqlash</button>
+              <button class="btn-primary" id="cloudPushBtn" data-i18n="cloud_push">Bulutga saqlash ↑</button>
+              <button class="btn-outline-sm" id="cloudPullBtn" data-i18n="cloud_pull">Bulutdan yuklash ↓</button>
             </div>
           </article>
         </div>
       </section>
     </main>
 
+    <!-- Mobile Floating Quick Add Button -->
+    <button class="mobile-fab" id="mobileFabBtn" aria-label="Add task">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
       <button class="mobile-nav-item" data-view="overview">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
-        <span>Dashboard</span>
+        <span data-i18n="nav_overview">Umumiy</span>
       </button>
       <button class="mobile-nav-item active" data-view="tasks">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>
-        <span>Tasks</span>
+        <span data-i18n="nav_tasks">Vazifalar</span>
       </button>
       <button class="mobile-nav-item" data-view="habits">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
-        <span>Habits</span>
+        <span data-i18n="nav_habits">Odatlar</span>
       </button>
       <button class="mobile-nav-item" data-view="analytics">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-        <span>Analytics</span>
+        <span data-i18n="nav_analytics">Statistika</span>
+      </button>
+      <button class="mobile-nav-item" data-view="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span data-i18n="nav_settings">Sozlamalar</span>
       </button>
     </nav>
   </div>
 
-  <!-- Add Task Modal -->
+  <!-- Add / Edit Task Modal -->
   <div class="modal-backdrop" id="taskModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
       <div class="modal-head">
-        <h3 id="taskModalTitle">Add New Task</h3>
+        <h3 id="taskModalTitle">Vazifa qo'shish</h3>
         <button class="icon-btn" data-close-modal="taskModal" aria-label="Close">✕</button>
       </div>
       <form id="taskForm" class="modal-form">
+        <input type="hidden" id="editingTaskRef" value="" />
         <label class="field">
-          <span>Task Title</span>
-          <input type="text" id="taskTitleInput" class="text-input" placeholder="e.g., Prepare sprint review slides" required />
+          <span data-i18n="task_title_label">Vazifa nomi</span>
+          <input type="text" id="taskTitleInput" class="text-input" placeholder="Masalan: IELTS Reading mashqi" required />
         </label>
         <div class="field-row">
           <label class="field">
-            <span>Day</span>
-            <select id="taskDayInput" class="text-input">
-              <option value="0">Monday</option>
-              <option value="1">Tuesday</option>
-              <option value="2">Wednesday</option>
-              <option value="3">Thursday</option>
-              <option value="4">Friday</option>
-              <option value="5">Saturday</option>
-              <option value="6">Sunday</option>
-            </select>
+            <span data-i18n="day_label">Kun</span>
+            <select id="taskDayInput" class="text-input"></select>
           </label>
           <label class="field">
-            <span>Time</span>
+            <span data-i18n="time_label">Vaqt</span>
             <input type="time" id="taskTimeInput" class="text-input" value="09:00" required />
           </label>
         </div>
         <label class="field">
-          <span>Priority</span>
+          <span data-i18n="priority_label">Muhimlik darajasi</span>
           <select id="taskPriorityInput" class="text-input">
-            <option value="High">High</option>
-            <option value="Med" selected>Med</option>
-            <option value="Low">Low</option>
+            <option value="High">High / Yuqori</option>
+            <option value="Med" selected>Med / O'rta</option>
+            <option value="Low">Low / Past</option>
           </select>
         </label>
         <div class="modal-actions">
-          <button type="button" class="btn-outline-sm" data-close-modal="taskModal">Cancel</button>
-          <button type="submit" class="btn-primary">Save Task</button>
+          <button type="button" class="btn-outline-sm" data-close-modal="taskModal" data-i18n="cancel">Bekor qilish</button>
+          <button type="submit" class="btn-primary" data-i18n="save">Saqlash</button>
         </div>
       </form>
     </div>
@@ -423,16 +502,16 @@
   <div class="modal-backdrop" id="habitModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
       <div class="modal-head">
-        <h3 id="habitModalTitle">Add New Habit</h3>
+        <h3 id="habitModalTitle" data-i18n="new_habit_title">Yangi odat qo'shish</h3>
         <button class="icon-btn" data-close-modal="habitModal" aria-label="Close">✕</button>
       </div>
       <form id="habitForm" class="modal-form">
         <label class="field">
-          <span>Habit Name</span>
-          <input type="text" id="habitNameInput" class="text-input" placeholder="e.g., Drink 3L Water" required />
+          <span data-i18n="habit_name_label">Odat nomi</span>
+          <input type="text" id="habitNameInput" class="text-input" placeholder="Masalan: 30 daqiqa kitob o'qish" required />
         </label>
         <label class="field">
-          <span>Category</span>
+          <span data-i18n="category_label">Kategoriya</span>
           <select id="habitCategoryInput" class="text-input">
             <option value="Routine">Routine</option>
             <option value="Focus">Focus</option>
@@ -443,10 +522,47 @@
           </select>
         </label>
         <div class="modal-actions">
-          <button type="button" class="btn-outline-sm" data-close-modal="habitModal">Cancel</button>
-          <button type="submit" class="btn-primary">Create Habit</button>
+          <button type="button" class="btn-outline-sm" data-close-modal="habitModal" data-i18n="cancel">Bekor qilish</button>
+          <button type="submit" class="btn-primary" data-i18n="create_btn">Yaratish</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Pomodoro Deep Focus Modal -->
+  <div class="modal-backdrop" id="pomodoroModal" hidden>
+    <div class="modal-card pomodoro-modal" role="dialog" aria-modal="true" aria-labelledby="pomoTitle">
+      <div class="modal-head">
+        <h3 id="pomoTitle">Deep Focus Timer</h3>
+        <button class="icon-btn" data-close-modal="pomodoroModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="pomo-task-pill" id="pomoTaskLabel">Erkin fokus sessiyasi</div>
+
+      <div class="pomo-modes">
+        <button class="filter-pill active" data-pomo-min="25">25m Classic</button>
+        <button class="filter-pill" data-pomo-min="50">50m Deep</button>
+        <button class="filter-pill" data-pomo-min="15">15m Sprint</button>
+        <button class="filter-pill" data-pomo-min="5">5m Break</button>
+      </div>
+
+      <div class="pomo-ring-wrap">
+        <svg width="200" height="200" viewBox="0 0 200 200" style="transform:rotate(-90deg);">
+          <circle cx="100" cy="100" r="84" fill="none" stroke="var(--ring-track)" stroke-width="10"></circle>
+          <circle id="pomoRingArc" cx="100" cy="100" r="84" fill="none" stroke="var(--accent)" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="pomo-time-display">
+          <div class="pomo-digits" id="pomoDigits">25:00</div>
+          <div class="muted-label" id="pomoStatusText">Tayyor</div>
+        </div>
+      </div>
+
+      <div class="pomo-controls">
+        <button class="btn-primary" id="pomoStartPauseBtn">Boshlash</button>
+        <button class="btn-outline-sm" id="pomoResetBtn">Qayta</button>
+        <button class="btn-outline-sm" id="pomoFinishBtn">Yakunlash ✓</button>
+      </div>
     </div>
   </div>
 

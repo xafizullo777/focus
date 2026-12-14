@@ -1,17 +1,212 @@
-const STORAGE_KEY = 'focusweek_state_v1';
+const STORAGE_KEY = 'focusweek_state_v12';
 
-const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const SHORT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const I18N = {
+  uz: {
+    days: ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'],
+    shortDays: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+    nav_overview: 'Umumiy',
+    nav_tasks: 'Vazifalar',
+    nav_habits: 'Odatlar',
+    nav_analytics: 'Statistika',
+    nav_settings: 'Sozlamalar',
+    overview_title: "Haftalik ko'rinish",
+    overview_sub: 'Haftalik bajarilish darajasi, fokus vaqti va asosiy maqsadlar',
+    weekly_completion: 'Haftalik natija',
+    weekly_activity: 'Haftalik faollik',
+    daily_completion_pct: 'Kunlik bajarilish %',
+    weekly_focus: 'Haftalik asosiy maqsad',
+    edit: 'Tahrirlash',
+    todays_tasks: 'Bugungi vazifalar',
+    open_board: 'Doskani ochish →',
+    today: 'Bugun',
+    filter_all: 'Barchasi',
+    filter_high: 'Muhim',
+    filter_done: 'Bajarilgan',
+    add_task: "Vazifa qo'shish",
+    search_placeholder: 'Vazifa qidirish...',
+    daily_note: 'Kunlik eslatma',
+    no_tasks: 'Mos vazifa topilmadi',
+    habits_title: 'Odatlar va Shablonlar',
+    habits_sub: "Kunlik odatlarni kuzating va tayyor haftalik rejimlarni qo'llang",
+    habit_tracker: 'Odatlar jadvali',
+    habit_tracker_sub: 'Haftalik bajarilish holati',
+    new_habit: '+ Yangi odat',
+    weekly_templates: 'Haftalik shablonlar',
+    templates_sub: 'Qayta ishlatiladigan tayyor rejalar',
+    create_btn: '+ Yaratish',
+    apply_template: "Shablonni qo'llash",
+    past_archive: "O'tgan haftalar arxivi",
+    archive_sub: 'Avvalgi haftalik natijalar',
+    save_current: 'Hozirgisini saqlash',
+    view: "Ko'rish",
+    analytics_title: 'Statistika va Streak',
+    analytics_sub: 'Barqarorlik, fokus vaqti va 12 haftalik faollik xaritasi',
+    weekly_consistency: 'Haftalik barqarorlik',
+    completion_by_priority: "Muhimlik bo'yicha natija",
+    this_week: 'Shu hafta',
+    heatmap_title: '12 haftalik faollik xaritasi (Streak Heatmap)',
+    heatmap_sub: "Har bir katakcha kunlik vazifa va odatlar faolligini ko'rsatadi",
+    less: 'Kam',
+    more: "Ko'p",
+    day_by_day: 'Kunlik samaradorlik',
+    completed_vs_planned: 'Bajarilgan / Rejalashtirilgan',
+    settings_title: 'Sozlamalar',
+    settings_sub: "Dizayn, til, ilovani o'rnatish va ma'lumotlarni zaxiralash",
+    appearance: "Ko'rinish va Til",
+    language_label: 'Interfeys tili',
+    language_sub: "O'zbekcha va Inglizcha o'rtasida almashish",
+    color_mode: 'Rang rejimi',
+    color_mode_sub: "Tungi (Dark) yoki Kunduzgi (Light) ko'rinish",
+    accent_color: 'Asosiy rang',
+    accent_color_sub: 'Saytning asosiy aksent rangini tanlang',
+    profile_backup: 'Profil, PWA va Zaxira',
+    profile_initials: 'Profil harflari',
+    profile_initials_sub: "Yuqori o'ng burchakdagi avatar belgisi",
+    save: 'Saqlash',
+    install_pwa_label: "Ilova sifatida o'rnatish (PWA)",
+    install_pwa_sub: "Telefon bosh ekraniga haqiqiy ilovadek qo'shing",
+    install_btn: "O'rnatish",
+    backup_label: "Ma'lumotlarni eksport / import qilish",
+    backup_sub: "Barcha ma'lumotlar brauzerda avtomatik saqlanadi",
+    reset_demo: 'Tiklash',
+    cloud_sync_title: 'Bulutli sinxronizatsiya (Supabase — Ixtiyoriy)',
+    cloud_sync_sub: "Telefon va kompyuterda sinxronlash uchun Supabase URL va Anon Key kiriting",
+    save_cloud: 'Sozlamani saqlash',
+    cloud_push: 'Bulutga saqlash ↑',
+    cloud_pull: 'Bulutdan yuklash ↓',
+    task_title_label: 'Vazifa nomi',
+    day_label: 'Kun',
+    time_label: 'Vaqt',
+    priority_label: 'Muhimlik darajasi',
+    cancel: 'Bekor qilish',
+    new_habit_title: "Yangi odat qo'shish",
+    habit_name_label: 'Odat nomi',
+    category_label: 'Kategoriya',
+    prioLabels: { High: 'Yuqori', Med: "O'rta", Low: 'Past' },
+    btnFocus: '▶ Fokus',
+    btnEdit: '✎',
+    btnCarry: 'Ertaga →',
+    pomoStart: 'Boshlash',
+    pomoPause: 'Pauza',
+    pomoReady: 'Tayyor',
+    pomoRunning: 'Fokus jarayonida...',
+    pomoDone: 'Sessiya yakunlandi!'
+  },
+  en: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    shortDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    nav_overview: 'Overview',
+    nav_tasks: 'Tasks',
+    nav_habits: 'Habits',
+    nav_analytics: 'Analytics',
+    nav_settings: 'Settings',
+    overview_title: 'Weekly Overview',
+    overview_sub: 'Your completion summary, focus time, and core goals for the week',
+    weekly_completion: 'Weekly Completion',
+    weekly_activity: 'Weekly Activity',
+    daily_completion_pct: 'Daily completion %',
+    weekly_focus: 'Weekly Focus',
+    edit: 'Edit',
+    todays_tasks: "Today's Tasks",
+    open_board: 'Open Board →',
+    today: 'Today',
+    filter_all: 'All',
+    filter_high: 'High Priority',
+    filter_done: 'Completed',
+    add_task: 'Add Task',
+    search_placeholder: 'Search tasks...',
+    daily_note: 'Daily Note',
+    no_tasks: 'No matching tasks',
+    habits_title: 'Habits & Templates',
+    habits_sub: 'Track recurring routines and apply reusable weekly presets',
+    habit_tracker: 'Habit Tracker',
+    habit_tracker_sub: 'Weekly routine completion',
+    new_habit: '+ New Habit',
+    weekly_templates: 'Weekly Templates',
+    templates_sub: 'Reusable schedule presets',
+    create_btn: '+ Create',
+    apply_template: 'Apply Template',
+    past_archive: 'Past Weeks Archive',
+    archive_sub: 'Previous weekly completion rates',
+    save_current: 'Save Current',
+    view: 'View',
+    analytics_title: 'Analytics & Streak',
+    analytics_sub: 'Consistency, focus minutes, and 12-week activity heatmap',
+    weekly_consistency: 'Weekly Consistency',
+    completion_by_priority: 'Completion by Priority',
+    this_week: 'This week',
+    heatmap_title: '12-Week Activity Heatmap',
+    heatmap_sub: 'Each square reflects daily task and habit intensity',
+    less: 'Less',
+    more: 'More',
+    day_by_day: 'Day-by-Day Performance',
+    completed_vs_planned: 'Completed / Planned',
+    settings_title: 'Settings',
+    settings_sub: 'Customize appearance, language, PWA install, and data backup',
+    appearance: 'Appearance & Language',
+    language_label: 'Interface Language',
+    language_sub: 'Switch between Uzbek and English',
+    color_mode: 'Color Mode',
+    color_mode_sub: 'Switch between Dark Slate and clean Light mode',
+    accent_color: 'Accent Color',
+    accent_color_sub: 'Choose your primary highlight hue',
+    profile_backup: 'Profile, PWA & Backup',
+    profile_initials: 'Profile Initials',
+    profile_initials_sub: 'Shown in the top-right avatar badge',
+    save: 'Save',
+    install_pwa_label: 'Install as App (PWA)',
+    install_pwa_sub: 'Add to your phone home screen like a native app',
+    install_btn: 'Install',
+    backup_label: 'Export / Import Local Data',
+    backup_sub: 'All changes are automatically saved in your browser',
+    reset_demo: 'Reset Demo',
+    cloud_sync_title: 'Cloud Sync (Supabase — Optional)',
+    cloud_sync_sub: 'Connect a Supabase project to sync tasks and habits across devices',
+    save_cloud: 'Save Config',
+    cloud_push: 'Push to Cloud ↑',
+    cloud_pull: 'Pull from Cloud ↓',
+    task_title_label: 'Task Title',
+    day_label: 'Day',
+    time_label: 'Time',
+    priority_label: 'Priority',
+    cancel: 'Cancel',
+    new_habit_title: 'Add New Habit',
+    habit_name_label: 'Habit Name',
+    category_label: 'Category',
+    prioLabels: { High: 'High', Med: 'Med', Low: 'Low' },
+    btnFocus: '▶ Focus',
+    btnEdit: '✎',
+    btnCarry: 'Tomorrow →',
+    pomoStart: 'Start',
+    pomoPause: 'Pause',
+    pomoReady: 'Ready',
+    pomoRunning: 'Deep focus in progress...',
+    pomoDone: 'Session complete!'
+  }
+};
+
+function generateInitialHeatmap() {
+  const arr = [];
+  const seed = [1, 2, 3, 2, 4, 3, 1, 2, 4, 3, 2, 3, 4, 2, 1, 3, 4, 4, 2, 3, 1];
+  for (let i = 0; i < 84; i++) {
+    arr.push(seed[i % seed.length]);
+  }
+  return arr;
+}
 
 const DEFAULT_STATE = {
+  lang: 'uz',
   weekOffset: 0,
   theme: 'dark',
-  accent: 'sage',
-  initials: 'EM',
+  accent: 'blue',
+  initials: 'XM',
   showWeekend: false,
   selectedMobileDay: 0,
   activeFilter: 'all',
   searchQuery: '',
+  focusMinutes: 145,
+  heatmap: generateInitialHeatmap(),
+  cloud: { url: '', key: '', syncId: 'focusweek-main' },
   weeklyFocus: {
     title: 'Launch UI Redesign',
     objectives: [
@@ -133,12 +328,31 @@ const DEFAULT_STATE = {
 };
 
 let state = loadState();
+let deferredPwaPrompt = null;
+
+// Pomodoro Timer State
+const pomo = {
+  totalSeconds: 25 * 60,
+  remainingSeconds: 25 * 60,
+  running: false,
+  intervalId: null,
+  taskTitle: ''
+};
+
+function t(key) {
+  return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+}
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
-    return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      cloud: { ...DEFAULT_STATE.cloud, ...(parsed.cloud || {}) }
+    };
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
@@ -161,11 +375,11 @@ function showToast(message) {
   el.textContent = message;
   el.classList.add('show');
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.remove('show'), 2400);
+  showToast._timer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
 function getWeekDates(offset = 0) {
-  const baseMonday = new Date(2026, 11, 14); // Dec 14, 2026
+  const baseMonday = new Date(2026, 11, 14);
   baseMonday.setDate(baseMonday.getDate() + offset * 7);
   const dates = [];
   for (let i = 0; i < 7; i++) {
@@ -177,25 +391,42 @@ function getWeekDates(offset = 0) {
 }
 
 function formatShortDate(date) {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(state.lang === 'uz' ? 'uz-UZ' : 'en-US', { month: 'short', day: 'numeric' });
 }
 
 function formatWeekRange(dates) {
-  const start = formatShortDate(dates[0]);
-  const end = formatShortDate(dates[6]);
-  return `${start} - ${end}, ${dates[6].getFullYear()}`;
+  return `${formatShortDate(dates[0])} - ${formatShortDate(dates[6])}, ${dates[6].getFullYear()}`;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.getElementById('langQuickToggle').textContent = state.lang.toUpperCase();
+  document.getElementById('taskSearchInput').placeholder = t('search_placeholder');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (I18N[state.lang][key]) el.textContent = I18N[state.lang][key];
+  });
+
+  document.querySelectorAll('[data-set-lang]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.setLang === state.lang);
+  });
+
+  const daySelect = document.getElementById('taskDayInput');
+  const prevVal = daySelect.value || '0';
+  daySelect.innerHTML = t('days').map((d, i) => `<option value="${i}">${d}</option>`).join('');
+  daySelect.value = prevVal;
 }
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.documentElement.setAttribute('data-accent', state.accent);
-  document.getElementById('avatarBtn').textContent = state.initials || 'EM';
-  document.getElementById('initialsInput').value = state.initials || 'EM';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'dark' ? '#0b101b' : '#f4f7fb');
+  document.getElementById('avatarBtn').textContent = state.initials || 'XM';
+  document.getElementById('initialsInput').value = state.initials || 'XM';
 
-  const sun = document.getElementById('themeIconSun');
-  const moon = document.getElementById('themeIconMoon');
-  sun.style.display = state.theme === 'dark' ? 'block' : 'none';
-  moon.style.display = state.theme === 'light' ? 'block' : 'none';
+  document.getElementById('themeIconSun').style.display = state.theme === 'dark' ? 'block' : 'none';
+  document.getElementById('themeIconMoon').style.display = state.theme === 'light' ? 'block' : 'none';
 
   document.querySelectorAll('[data-set-theme]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.setTheme === state.theme);
@@ -203,13 +434,17 @@ function applyTheme() {
   document.querySelectorAll('[data-set-accent]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.setAccent === state.accent);
   });
+
+  document.getElementById('sbUrlInput').value = state.cloud.url || '';
+  document.getElementById('sbKeyInput').value = state.cloud.key || '';
+  document.getElementById('sbSyncIdInput').value = state.cloud.syncId || 'focusweek-main';
+  document.getElementById('syncStatusPill').textContent = state.cloud.url && state.cloud.key ? 'Supabase Ready' : 'Local Only';
 }
 
 function renderSmallRing(percent) {
   const r = 21;
   const c = 2 * Math.PI * r;
   const offset = c - (percent / 100) * c;
-  const isComplete = percent === 100;
   return `
     <div class="progress-ring-sm">
       <svg width="52" height="52" viewBox="0 0 52 52">
@@ -218,7 +453,7 @@ function renderSmallRing(percent) {
           stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
       </svg>
       <div class="ring-text">
-        ${isComplete ? '<span style="color:var(--accent);font-size:0.75rem;">✓</span>' : ''}
+        ${percent === 100 ? '<span style="color:var(--accent-light,var(--accent));font-size:0.75rem;">✓</span>' : ''}
         <span>${percent}%</span>
       </div>
     </div>
@@ -230,15 +465,15 @@ function renderBigRing(percent) {
   const c = 2 * Math.PI * r;
   const offset = c - (percent / 100) * c;
   return `
-    <div style="position:relative;width:154px;height:154px;display:grid;place-items:center;">
-      <svg width="154" height="154" viewBox="0 0 154 154" style="transform:rotate(-90deg);">
-        <circle cx="77" cy="77" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="11"></circle>
-        <circle cx="77" cy="77" r="${r}" fill="none" stroke="var(--accent)" stroke-width="11"
+    <div style="position:relative;width:156px;height:156px;display:grid;place-items:center;">
+      <svg width="156" height="156" viewBox="0 0 156 156" style="transform:rotate(-90deg);">
+        <circle cx="78" cy="78" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="11"></circle>
+        <circle cx="78" cy="78" r="${r}" fill="none" stroke="var(--accent)" stroke-width="11"
           stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
       </svg>
       <div style="position:absolute;text-align:center;">
         <div style="font-size:2rem;font-weight:700;letter-spacing:-0.03em;">${percent}%</div>
-        <div class="muted-label">Weekly Completion</div>
+        <div class="muted-label">${t('weekly_completion')}</div>
       </div>
     </div>
   `;
@@ -248,51 +483,59 @@ function getWeekStats() {
   let total = 0;
   let done = 0;
   const dayPcts = state.days.map(day => {
-    const t = day.tasks.length;
-    const d = day.tasks.filter(x => x.done).length;
-    total += t;
-    done += d;
-    return t ? Math.round((d / t) * 100) : 0;
+    const tCount = day.tasks.length;
+    const dCount = day.tasks.filter(x => x.done).length;
+    total += tCount;
+    done += dCount;
+    return tCount ? Math.round((dCount / tCount) * 100) : 0;
   });
   const pct = total ? Math.round((done / total) * 100) : 0;
   return { total, done, pct, dayPcts };
 }
 
+function bumpTodayHeatmap() {
+  const last = state.heatmap.length - 1;
+  state.heatmap[last] = Math.min(4, (state.heatmap[last] || 0) + 1);
+}
+
 function renderTasksView() {
   const dates = getWeekDates(state.weekOffset);
   const rangeStr = formatWeekRange(dates);
-  document.getElementById('weekRangeTitle').textContent = rangeStr;
-  document.getElementById('topbarDateChip').textContent = `${rangeStr} • Week ${51 + state.weekOffset}`;
+  const dayNames = t('days');
+  const shortDays = t('shortDays');
+  const prioLabels = t('prioLabels');
 
-  // Mobile day bar
-  const mobileBar = document.getElementById('mobileDayBar');
-  mobileBar.innerHTML = DAY_NAMES.map((name, idx) => `
+  document.getElementById('weekRangeTitle').textContent = rangeStr;
+  document.getElementById('topbarDateChip').textContent = rangeStr;
+
+  document.getElementById('mobileDayBar').innerHTML = dayNames.map((_, idx) => `
     <button class="mobile-day-pill ${state.selectedMobileDay === idx ? 'active' : ''}" data-mobile-day="${idx}">
-      ${SHORT_DAYS[idx]} ${dates[idx].getDate()}
+      ${shortDays[idx]} ${dates[idx].getDate()}
     </button>
   `).join('');
 
   const grid = document.getElementById('daysGrid');
   grid.classList.toggle('show-weekend', state.showWeekend);
-  document.getElementById('weekendRailLabel').textContent = state.showWeekend ? 'Mon – Thu' : 'Fri – Sun';
+  document.getElementById('weekendRailLabel').textContent = state.showWeekend
+    ? `${shortDays[0]} – ${shortDays[3]}`
+    : `${shortDays[4]} – ${shortDays[6]}`;
 
   const visibleIndices = state.showWeekend ? [4, 5, 6] : [0, 1, 2, 3];
   const isMobile = window.innerWidth <= 768;
   const indicesToRender = isMobile ? [0, 1, 2, 3, 4, 5, 6] : visibleIndices;
-
   const q = state.searchQuery.trim().toLowerCase();
 
   grid.innerHTML = indicesToRender.map(idx => {
     const day = state.days[idx];
     const total = day.tasks.length;
-    const done = day.tasks.filter(t => t.done).length;
+    const done = day.tasks.filter(x => x.done).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
 
     const filtered = day.tasks
-      .filter(t => {
-        if (state.activeFilter === 'High' && t.priority !== 'High') return false;
-        if (state.activeFilter === 'completed' && !t.done) return false;
-        if (q && !t.title.toLowerCase().includes(q)) return false;
+      .filter(task => {
+        if (state.activeFilter === 'High' && task.priority !== 'High') return false;
+        if (state.activeFilter === 'completed' && !task.done) return false;
+        if (q && !task.title.toLowerCase().includes(q)) return false;
         return true;
       })
       .sort((a, b) => a.time.localeCompare(b.time));
@@ -303,7 +546,7 @@ function renderTasksView() {
       <section class="day-column ${hiddenClass}">
         <div class="day-col-header">
           <div>
-            <div class="day-name">${DAY_NAMES[idx]}</div>
+            <div class="day-name">${dayNames[idx]}</div>
             <div class="day-date">${formatShortDate(dates[idx])}</div>
           </div>
           ${renderSmallRing(pct)}
@@ -312,84 +555,38 @@ function renderTasksView() {
         <div class="task-list">
           ${filtered.length ? filtered.map(task => `
             <div class="task-card ${task.done ? 'done' : ''}">
-              <div class="task-left">
-                <button class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="${idx}:${task.id}" aria-label="Toggle task">
-                  ${task.done ? '✓' : ''}
-                </button>
-                <div class="task-meta">
-                  <span class="task-time">${escapeHtml(task.time)}</span>
-                  <div class="task-title">${escapeHtml(task.title)}</div>
+              <div class="task-top-row">
+                <div class="task-left">
+                  <button class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="${idx}:${task.id}" aria-label="Toggle task">
+                    ${task.done ? '✓' : ''}
+                  </button>
+                  <div class="task-meta">
+                    <span class="task-time">${escapeHtml(task.time)}</span>
+                    <div class="task-title">${escapeHtml(task.title)}</div>
+                  </div>
                 </div>
+                <span class="priority-pill priority-${task.priority}">${prioLabels[task.priority] || task.priority}</span>
               </div>
-              <div class="task-right">
-                <span class="priority-pill priority-${task.priority}">${task.priority}</span>
-                <button class="task-delete" data-delete-task="${idx}:${task.id}" title="Delete task">✕</button>
+              <div class="task-actions-bar">
+                <button class="task-mini-btn" data-focus-task="${escapeHtml(task.title)}">${t('btnFocus')}</button>
+                ${!task.done ? `<button class="task-mini-btn" data-carry-task="${idx}:${task.id}">${t('btnCarry')}</button>` : ''}
+                <button class="task-mini-btn" data-edit-task="${idx}:${task.id}" title="Edit">${t('btnEdit')}</button>
+                <button class="task-mini-btn danger" data-delete-task="${idx}:${task.id}" title="Delete">✕</button>
               </div>
             </div>
-          `).join('') : '<div class="empty-day">No matching tasks</div>'}
+          `).join('') : `<div class="empty-day">${t('no_tasks')}</div>`}
         </div>
 
         <div class="daily-note-box">
           <div class="daily-note-head">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-            Daily Note
+            ${t('daily_note')}
           </div>
-          <textarea class="daily-note-input" data-note-day="${idx}" placeholder="Add a focus note for ${DAY_NAMES[idx]}...">${escapeHtml(day.note)}</textarea>
+          <textarea class="daily-note-input" data-note-day="${idx}" placeholder="${dayNames[idx]}...">${escapeHtml(day.note)}</textarea>
         </div>
       </section>
     `;
   }).join('');
-}
-
-function renderOverviewView() {
-  const stats = getWeekStats();
-  const dates = getWeekDates(state.weekOffset);
-  document.getElementById('overviewWeekLabel').textContent = `${formatShortDate(dates[0])} – ${formatShortDate(dates[6])}`;
-  document.getElementById('overviewBigRing').innerHTML = renderBigRing(stats.pct);
-  document.getElementById('overviewTasksDoneText').textContent = `${stats.done} / ${stats.total} Tasks Done`;
-
-  const habitStats = getHabitStats();
-  document.getElementById('overviewStatPills').innerHTML = `
-    <span class="stat-pill">${stats.done}/${stats.total} Tasks</span>
-    <span class="stat-pill">${habitStats.pct}% Habits</span>
-    <span class="stat-pill">14d Streak</span>
-  `;
-
-  document.getElementById('overviewBarChart').innerHTML = stats.dayPcts.map((pct, i) => `
-    <div class="bar-col" title="${DAY_NAMES[i]}: ${pct}%">
-      <div class="bar-track">
-        <div class="bar-fill" style="height:${Math.max(pct, 6)}%"></div>
-      </div>
-      <span class="bar-label">${SHORT_DAYS[i][0]}</span>
-    </div>
-  `).join('');
-
-  const objs = state.weeklyFocus.objectives;
-  const metCount = objs.filter(o => o.done).length;
-  document.getElementById('weeklyFocusTitle').textContent = state.weeklyFocus.title;
-  document.getElementById('weeklyFocusBadge').textContent = `${metCount} of ${objs.length} Objectives Met`;
-  document.getElementById('weeklyObjectivesList').innerHTML = objs.map(o => `
-    <li class="objective-item ${o.done ? 'done' : ''}" data-toggle-obj="${o.id}">
-      <span class="task-check ${o.done ? 'checked' : ''}">${o.done ? '✓' : ''}</span>
-      <span>${escapeHtml(o.text)}</span>
-    </li>
-  `).join('');
-
-  const todayTasks = state.days[0].tasks.slice(0, 5);
-  document.getElementById('overviewTodayList').innerHTML = todayTasks.map(task => `
-    <div class="task-card ${task.done ? 'done' : ''}">
-      <div class="task-left">
-        <button class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="0:${task.id}">
-          ${task.done ? '✓' : ''}
-        </button>
-        <div class="task-meta">
-          <span class="task-time">${escapeHtml(task.time)}</span>
-          <div class="task-title">${escapeHtml(task.title)}</div>
-        </div>
-      </div>
-      <span class="priority-pill priority-${task.priority}">${task.priority}</span>
-    </div>
-  `).join('');
 }
 
 function getHabitStats() {
@@ -399,16 +596,81 @@ function getHabitStats() {
   return { totalSlots, completedSlots, pct };
 }
 
+function renderOverviewView() {
+  const stats = getWeekStats();
+  const habitStats = getHabitStats();
+  const dates = getWeekDates(state.weekOffset);
+  const shortDays = t('shortDays');
+  const prioLabels = t('prioLabels');
+
+  document.getElementById('overviewWeekLabel').textContent = `${formatShortDate(dates[0])} – ${formatShortDate(dates[6])}`;
+  document.getElementById('overviewBigRing').innerHTML = renderBigRing(stats.pct);
+  document.getElementById('overviewTasksDoneText').textContent = `${stats.done} / ${stats.total} ${t('nav_tasks')}`;
+
+  document.getElementById('overviewStatPills').innerHTML = `
+    <span class="stat-pill">${stats.done}/${stats.total} ${t('nav_tasks')}</span>
+    <span class="stat-pill">${habitStats.pct}% ${t('nav_habits')}</span>
+    <span class="stat-pill">${state.focusMinutes} min Fokus</span>
+  `;
+
+  document.getElementById('overviewBarChart').innerHTML = stats.dayPcts.map((pct, i) => `
+    <div class="bar-col" title="${t('days')[i]}: ${pct}%">
+      <div class="bar-track">
+        <div class="bar-fill" style="height:${Math.max(pct, 6)}%"></div>
+      </div>
+      <span class="bar-label">${shortDays[i]}</span>
+    </div>
+  `).join('');
+
+  const objs = state.weeklyFocus.objectives;
+  const metCount = objs.filter(o => o.done).length;
+  document.getElementById('weeklyFocusTitle').textContent = state.weeklyFocus.title;
+  document.getElementById('weeklyFocusBadge').textContent = `${metCount} / ${objs.length}`;
+  document.getElementById('weeklyObjectivesList').innerHTML = objs.map(o => `
+    <li class="objective-item ${o.done ? 'done' : ''}" data-toggle-obj="${o.id}">
+      <span class="task-check ${o.done ? 'checked' : ''}">${o.done ? '✓' : ''}</span>
+      <span>${escapeHtml(o.text)}</span>
+    </li>
+  `).join('');
+
+  const todayTasks = state.days[state.selectedMobileDay || 0].tasks.slice(0, 5);
+  document.getElementById('overviewTodayList').innerHTML = todayTasks.map(task => `
+    <div class="task-card ${task.done ? 'done' : ''}">
+      <div class="task-top-row">
+        <div class="task-left">
+          <button class="task-check ${task.done ? 'checked' : ''}" data-toggle-task="${state.selectedMobileDay || 0}:${task.id}">
+            ${task.done ? '✓' : ''}
+          </button>
+          <div class="task-meta">
+            <span class="task-time">${escapeHtml(task.time)}</span>
+            <div class="task-title">${escapeHtml(task.title)}</div>
+          </div>
+        </div>
+        <span class="priority-pill priority-${task.priority}">${prioLabels[task.priority] || task.priority}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
 function renderHabitsView() {
   const { totalSlots, completedSlots, pct } = getHabitStats();
+  const shortDays = t('shortDays');
+
   document.getElementById('habitsStatPills').innerHTML = `
-    <span class="stat-pill">${state.habits.length} Active Habits</span>
-    <span class="stat-pill">${pct}% Weekly Completion</span>
+    <span class="stat-pill">${state.habits.length} ${t('nav_habits')}</span>
+    <span class="stat-pill">${pct}%</span>
     <span class="stat-pill">14d Streak</span>
   `;
-  document.getElementById('habitTotalBadge').textContent = `Total Progress: ${pct}% • ${completedSlots}/${totalSlots} Completed`;
+  document.getElementById('habitTotalBadge').textContent = `${pct}% • ${completedSlots}/${totalSlots}`;
 
-  // Desktop table
+  document.getElementById('habitTableHeader').innerHTML = `
+    <th>${t('habit_name_label')}</th>
+    <th>${t('category_label')}</th>
+    ${shortDays.map(d => `<th class="center">${d}</th>`).join('')}
+    <th>Progress</th>
+    <th class="center"></th>
+  `;
+
   document.getElementById('habitTableBody').innerHTML = state.habits.map(h => {
     const done = h.checks.filter(Boolean).length;
     const hPct = Math.round((done / 7) * 100);
@@ -418,25 +680,22 @@ function renderHabitsView() {
         <td class="habit-cat-cell">${escapeHtml(h.category)}</td>
         ${h.checks.map((val, dIdx) => `
           <td class="center">
-            <button class="habit-check ${val ? 'checked' : ''}" data-toggle-habit="${h.id}:${dIdx}" aria-label="Toggle ${escapeHtml(h.name)} ${SHORT_DAYS[dIdx]}">
-              ${val ? '✓' : ''}
-            </button>
+            <button class="habit-check ${val ? 'checked' : ''}" data-toggle-habit="${h.id}:${dIdx}">${val ? '✓' : ''}</button>
           </td>
         `).join('')}
         <td>
           <div class="habit-progress-cell">
             <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${hPct}%"></div></div>
-            <span class="progress-bar-label">${hPct}% • ${done}/7 days</span>
+            <span class="progress-bar-label">${hPct}% • ${done}/7</span>
           </div>
         </td>
         <td class="center">
-          <button class="btn-ghost-sm" data-delete-habit="${h.id}" title="Delete habit">✕</button>
+          <button class="btn-ghost-sm" data-delete-habit="${h.id}">✕</button>
         </td>
       </tr>
     `;
   }).join('');
 
-  // Mobile cards
   document.getElementById('mobileHabitsList').innerHTML = state.habits.map(h => {
     const done = h.checks.filter(Boolean).length;
     const hPct = Math.round((done / 7) * 100);
@@ -444,12 +703,12 @@ function renderHabitsView() {
       <div class="mobile-habit-card">
         <div class="mobile-habit-top">
           <strong>${escapeHtml(h.name)}</strong>
-          <span class="muted-label">${done} / 7 days</span>
+          <span class="muted-label">${done}/7</span>
         </div>
         <div class="mobile-habit-dots">
           ${h.checks.map((val, dIdx) => `
             <div class="mobile-day-dot-wrap">
-              <span>${SHORT_DAYS[dIdx][0]}</span>
+              <span>${shortDays[dIdx]}</span>
               <button class="habit-check ${val ? 'checked' : ''}" data-toggle-habit="${h.id}:${dIdx}">${val ? '✓' : ''}</button>
             </div>
           `).join('')}
@@ -459,7 +718,6 @@ function renderHabitsView() {
     `;
   }).join('');
 
-  // Templates
   document.getElementById('templatesGrid').innerHTML = state.templates.map(tpl => `
     <div class="template-card">
       <div>
@@ -469,18 +727,17 @@ function renderHabitsView() {
         </div>
         <p class="template-desc">${escapeHtml(tpl.description)}</p>
       </div>
-      <button class="btn-primary" data-apply-template="${tpl.id}">Apply Template</button>
+      <button class="btn-primary" data-apply-template="${tpl.id}">${t('apply_template')}</button>
     </div>
   `).join('');
 
-  // Archive
   document.getElementById('archiveList').innerHTML = state.archive.map(item => `
     <div class="archive-row">
       <div>
         <div class="archive-title">${escapeHtml(item.range)}: ${item.rate}%</div>
-        <div class="archive-sub">${item.completed}/${item.total} tasks completed</div>
+        <div class="archive-sub">${item.completed}/${item.total}</div>
       </div>
-      <button class="btn-outline-sm" data-view-archive="${item.id}">View</button>
+      <button class="btn-outline-sm" data-view-archive="${item.id}">${t('view')}</button>
     </div>
   `).join('');
 }
@@ -489,7 +746,11 @@ function renderAnalyticsView() {
   const stats = getWeekStats();
   const habitStats = getHabitStats();
   const consistency = Math.round((stats.pct * 0.6) + (habitStats.pct * 0.4));
+  const shortDays = t('shortDays');
+  const prioLabels = t('prioLabels');
+
   document.getElementById('analyticsConsistencyVal').textContent = `${consistency}%`;
+  document.getElementById('analyticsFocusTotal').textContent = `${state.focusMinutes} min Fokus`;
 
   const points = [64, 72, 68, 81, 79, 88, consistency];
   const svgPoints = points.map((p, i) => `${i * 48 + 10},${90 - p * 0.75}`).join(' ');
@@ -497,7 +758,7 @@ function renderAnalyticsView() {
     <svg viewBox="0 0 310 95" width="100%" height="95" preserveAspectRatio="none">
       <defs>
         <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35" />
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.38" />
           <stop offset="100%" stop-color="var(--accent)" stop-opacity="0" />
         </linearGradient>
       </defs>
@@ -506,16 +767,15 @@ function renderAnalyticsView() {
     </svg>
   `;
 
-  const priorities = ['High', 'Med', 'Low'];
   const allTasks = state.days.flatMap(d => d.tasks);
-  document.getElementById('analyticsPriorityBars').innerHTML = priorities.map(p => {
-    const group = allTasks.filter(t => t.priority === p);
-    const done = group.filter(t => t.done).length;
+  document.getElementById('analyticsPriorityBars').innerHTML = ['High', 'Med', 'Low'].map(p => {
+    const group = allTasks.filter(x => x.priority === p);
+    const done = group.filter(x => x.done).length;
     const pct = group.length ? Math.round((done / group.length) * 100) : 0;
     return `
       <div class="prio-stat-row">
         <div class="prio-stat-top">
-          <span>${p} Priority</span>
+          <span>${prioLabels[p]}</span>
           <span class="muted-label">${done}/${group.length} (${pct}%)</span>
         </div>
         <div class="progress-bar-track">
@@ -525,33 +785,120 @@ function renderAnalyticsView() {
     `;
   }).join('');
 
+  // 12-week (84-day) GitHub-style Heatmap
+  const hmEl = document.getElementById('analyticsHeatmap');
+  hmEl.innerHTML = state.heatmap.map((lvl, idx) => {
+    const daysAgo = 83 - idx;
+    return `<span class="hm-cell lvl-${lvl}" title="${daysAgo === 0 ? t('today') : daysAgo + 'd ago'} • Level ${lvl}/4"></span>`;
+  }).join('');
+
   document.getElementById('analyticsDailyGrid').innerHTML = state.days.map((day, i) => {
-    const done = day.tasks.filter(t => t.done).length;
+    const done = day.tasks.filter(x => x.done).length;
     const total = day.tasks.length;
     const pct = total ? Math.round((done / total) * 100) : 0;
     return `
       <div class="daily-perf-tile">
-        <div class="muted-label">${SHORT_DAYS[i]}</div>
+        <div class="muted-label">${shortDays[i]}</div>
         <div class="daily-perf-pct">${pct}%</div>
-        <div class="muted-label">${done}/${total} done</div>
+        <div class="muted-label">${done}/${total}</div>
       </div>
     `;
   }).join('');
 }
 
+// Pomodoro Functions
+function formatPomo(secs) {
+  const m = String(Math.floor(secs / 60)).padStart(2, '0');
+  const s = String(secs % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.55);
+  } catch {
+    // AudioContext blocked or unavailable
+  }
+}
+
+function updatePomodoroUI() {
+  const str = formatPomo(pomo.remainingSeconds);
+  document.getElementById('pomoDigits').textContent = str;
+  document.getElementById('topbarTimerText').textContent = str;
+  document.getElementById('openPomodoroBtn').classList.toggle('running', pomo.running);
+  document.getElementById('pomoStartPauseBtn').textContent = pomo.running ? t('pomoPause') : t('pomoStart');
+  document.getElementById('pomoStatusText').textContent = pomo.running ? t('pomoRunning') : t('pomoReady');
+  document.getElementById('pomoTaskLabel').textContent = pomo.taskTitle || (state.lang === 'uz' ? 'Erkin fokus sessiyasi' : 'Free Focus Session');
+
+  const circumference = 2 * Math.PI * 84;
+  const progress = 1 - (pomo.remainingSeconds / pomo.totalSeconds);
+  document.getElementById('pomoRingArc').setAttribute('stroke-dashoffset', (circumference * progress).toFixed(1));
+}
+
+function stopPomodoro() {
+  pomo.running = false;
+  clearInterval(pomo.intervalId);
+  pomo.intervalId = null;
+  updatePomodoroUI();
+}
+
+function completePomodoroSession() {
+  const elapsedMin = Math.max(1, Math.round((pomo.totalSeconds - pomo.remainingSeconds) / 60) || Math.round(pomo.totalSeconds / 60));
+  stopPomodoro();
+  state.focusMinutes += elapsedMin;
+  bumpTodayHeatmap();
+  saveState();
+  playChime();
+  pomo.remainingSeconds = pomo.totalSeconds;
+  updatePomodoroUI();
+  renderOverviewView();
+  renderAnalyticsView();
+  showToast(`+${elapsedMin} min fokus qo'shildi!`);
+}
+
+function togglePomodoro() {
+  if (pomo.running) {
+    stopPomodoro();
+    return;
+  }
+  pomo.running = true;
+  updatePomodoroUI();
+  pomo.intervalId = setInterval(() => {
+    pomo.remainingSeconds -= 1;
+    if (pomo.remainingSeconds <= 0) {
+      pomo.remainingSeconds = 0;
+      completePomodoroSession();
+    } else {
+      updatePomodoroUI();
+    }
+  }, 1000);
+}
+
 function renderAll() {
+  applyLanguage();
   applyTheme();
   renderTasksView();
   renderOverviewView();
   renderHabitsView();
   renderAnalyticsView();
+  updatePomodoroUI();
 }
 
 function switchView(viewName) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const target = document.getElementById(`view-${viewName}`);
   if (target) target.classList.add('active');
-
   document.querySelectorAll('.nav-tab, .mobile-nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
   });
@@ -565,10 +912,33 @@ function closeModal(id) {
   document.getElementById(id).hidden = true;
 }
 
-// Event Listeners
+function openTaskModal(editRef = null) {
+  const form = document.getElementById('taskForm');
+  form.reset();
+  document.getElementById('editingTaskRef').value = editRef || '';
+  if (editRef) {
+    const [dIdx, tId] = editRef.split(':');
+    const task = state.days[Number(dIdx)].tasks.find(x => x.id === tId);
+    if (task) {
+      document.getElementById('taskModalTitle').textContent = t('edit');
+      document.getElementById('taskTitleInput').value = task.title;
+      document.getElementById('taskDayInput').value = dIdx;
+      document.getElementById('taskTimeInput').value = task.time;
+      document.getElementById('taskPriorityInput').value = task.priority;
+    }
+  } else {
+    document.getElementById('taskModalTitle').textContent = t('add_task');
+    document.getElementById('taskDayInput').value = String(state.selectedMobileDay || 0);
+    document.getElementById('taskTimeInput').value = '09:00';
+  }
+  openModal('taskModal');
+}
+
+// Global Click Delegation
 document.addEventListener('click', (e) => {
   const viewBtn = e.target.closest('[data-view]');
   if (viewBtn) {
+    e.preventDefault();
     switchView(viewBtn.dataset.view);
     return;
   }
@@ -585,11 +955,22 @@ document.addEventListener('click', (e) => {
     return;
   }
 
-  const filterBtn = e.target.closest('.filter-pill');
+  const filterBtn = e.target.closest('.filter-pill[data-filter]');
   if (filterBtn) {
     state.activeFilter = filterBtn.dataset.filter;
-    document.querySelectorAll('.filter-pill').forEach(b => b.classList.toggle('active', b === filterBtn));
+    document.querySelectorAll('.filter-pill[data-filter]').forEach(b => b.classList.toggle('active', b === filterBtn));
     renderTasksView();
+    return;
+  }
+
+  const pomoModeBtn = e.target.closest('[data-pomo-min]');
+  if (pomoModeBtn) {
+    const mins = Number(pomoModeBtn.dataset.pomoMin);
+    stopPomodoro();
+    pomo.totalSeconds = mins * 60;
+    pomo.remainingSeconds = mins * 60;
+    document.querySelectorAll('[data-pomo-min]').forEach(b => b.classList.toggle('active', b === pomoModeBtn));
+    updatePomodoroUI();
     return;
   }
 
@@ -603,22 +984,53 @@ document.addEventListener('click', (e) => {
   const toggleTaskBtn = e.target.closest('[data-toggle-task]');
   if (toggleTaskBtn) {
     const [dayIdx, taskId] = toggleTaskBtn.dataset.toggleTask.split(':');
-    const task = state.days[Number(dayIdx)].tasks.find(t => t.id === taskId);
+    const task = state.days[Number(dayIdx)].tasks.find(x => x.id === taskId);
     if (task) {
       task.done = !task.done;
+      if (task.done) bumpTodayHeatmap();
       saveState();
       renderAll();
     }
     return;
   }
 
+  const focusTaskBtn = e.target.closest('[data-focus-task]');
+  if (focusTaskBtn) {
+    pomo.taskTitle = focusTaskBtn.dataset.focusTask;
+    updatePomodoroUI();
+    openModal('pomodoroModal');
+    return;
+  }
+
+  const carryTaskBtn = e.target.closest('[data-carry-task]');
+  if (carryTaskBtn) {
+    const [dayIdxStr, taskId] = carryTaskBtn.dataset.carryTask.split(':');
+    const dayIdx = Number(dayIdxStr);
+    const nextIdx = (dayIdx + 1) % 7;
+    const idxInArr = state.days[dayIdx].tasks.findIndex(x => x.id === taskId);
+    if (idxInArr !== -1) {
+      const [moved] = state.days[dayIdx].tasks.splice(idxInArr, 1);
+      state.days[nextIdx].tasks.push(moved);
+      saveState();
+      renderAll();
+      showToast(`→ ${t('days')[nextIdx]}`);
+    }
+    return;
+  }
+
+  const editTaskBtn = e.target.closest('[data-edit-task]');
+  if (editTaskBtn) {
+    openTaskModal(editTaskBtn.dataset.editTask);
+    return;
+  }
+
   const delTaskBtn = e.target.closest('[data-delete-task]');
   if (delTaskBtn) {
     const [dayIdx, taskId] = delTaskBtn.dataset.deleteTask.split(':');
-    state.days[Number(dayIdx)].tasks = state.days[Number(dayIdx)].tasks.filter(t => t.id !== taskId);
+    state.days[Number(dayIdx)].tasks = state.days[Number(dayIdx)].tasks.filter(x => x.id !== taskId);
     saveState();
     renderAll();
-    showToast('Task removed');
+    showToast(state.lang === 'uz' ? "Vazifa o'chirildi" : 'Task removed');
     return;
   }
 
@@ -628,6 +1040,7 @@ document.addEventListener('click', (e) => {
     const habit = state.habits.find(h => h.id === hId);
     if (habit) {
       habit.checks[Number(dIdx)] = !habit.checks[Number(dIdx)];
+      if (habit.checks[Number(dIdx)]) bumpTodayHeatmap();
       saveState();
       renderAll();
     }
@@ -639,13 +1052,12 @@ document.addEventListener('click', (e) => {
     state.habits = state.habits.filter(h => h.id !== delHabitBtn.dataset.deleteHabit);
     saveState();
     renderAll();
-    showToast('Habit deleted');
     return;
   }
 
   const applyTplBtn = e.target.closest('[data-apply-template]');
   if (applyTplBtn) {
-    const tpl = state.templates.find(t => t.id === applyTplBtn.dataset.applyTemplate);
+    const tpl = state.templates.find(x => x.id === applyTplBtn.dataset.applyTemplate);
     if (tpl) {
       tpl.sampleTasks.forEach((st, i) => {
         state.days[st.day].tasks.push({
@@ -658,7 +1070,7 @@ document.addEventListener('click', (e) => {
       });
       saveState();
       renderAll();
-      showToast(`Applied "${tpl.name}" to Weekly Planner`);
+      showToast(`"${tpl.name}" qo'llandi`);
     }
     return;
   }
@@ -666,9 +1078,7 @@ document.addEventListener('click', (e) => {
   const archiveBtn = e.target.closest('[data-view-archive]');
   if (archiveBtn) {
     const item = state.archive.find(a => a.id === archiveBtn.dataset.viewArchive);
-    if (item) {
-      showToast(`${item.range}: ${item.completed}/${item.total} tasks (${item.rate}%)`);
-    }
+    if (item) showToast(`${item.range}: ${item.completed}/${item.total} (${item.rate}%)`);
     return;
   }
 
@@ -680,6 +1090,14 @@ document.addEventListener('click', (e) => {
       saveState();
       renderOverviewView();
     }
+    return;
+  }
+
+  const langBtn = e.target.closest('[data-set-lang]');
+  if (langBtn) {
+    state.lang = langBtn.dataset.setLang;
+    saveState();
+    renderAll();
     return;
   }
 
@@ -706,8 +1124,7 @@ document.addEventListener('input', (e) => {
     renderTasksView();
   }
   if (e.target.matches('[data-note-day]')) {
-    const idx = Number(e.target.dataset.noteDay);
-    state.days[idx].note = e.target.value;
+    state.days[Number(e.target.dataset.noteDay)].note = e.target.value;
     saveState();
   }
 });
@@ -717,24 +1134,19 @@ document.getElementById('weekendRailBtn').addEventListener('click', () => {
   renderTasksView();
 });
 
-document.getElementById('prevWeekBtn').addEventListener('click', () => {
-  state.weekOffset -= 1;
-  saveState();
-  renderAll();
-});
-
-document.getElementById('nextWeekBtn').addEventListener('click', () => {
-  state.weekOffset += 1;
-  saveState();
-  renderAll();
-});
-
+document.getElementById('prevWeekBtn').addEventListener('click', () => { state.weekOffset -= 1; saveState(); renderAll(); });
+document.getElementById('nextWeekBtn').addEventListener('click', () => { state.weekOffset += 1; saveState(); renderAll(); });
 document.getElementById('todayBtn').addEventListener('click', () => {
   state.weekOffset = 0;
   state.selectedMobileDay = 0;
   saveState();
   renderAll();
-  showToast('Returned to current week');
+});
+
+document.getElementById('langQuickToggle').addEventListener('click', () => {
+  state.lang = state.lang === 'uz' ? 'en' : 'uz';
+  saveState();
+  renderAll();
 });
 
 document.getElementById('themeQuickToggle').addEventListener('click', () => {
@@ -743,12 +1155,17 @@ document.getElementById('themeQuickToggle').addEventListener('click', () => {
   applyTheme();
 });
 
-document.getElementById('notifBtn').addEventListener('click', () => {
-  const stats = getWeekStats();
-  showToast(`Weekly progress: ${stats.pct}% (${stats.done}/${stats.total} tasks)`);
+document.getElementById('openPomodoroBtn').addEventListener('click', () => openModal('pomodoroModal'));
+document.getElementById('pomoStartPauseBtn').addEventListener('click', togglePomodoro);
+document.getElementById('pomoResetBtn').addEventListener('click', () => {
+  stopPomodoro();
+  pomo.remainingSeconds = pomo.totalSeconds;
+  updatePomodoroUI();
 });
+document.getElementById('pomoFinishBtn').addEventListener('click', completePomodoroSession);
 
-document.getElementById('addTaskBtn').addEventListener('click', () => openModal('taskModal'));
+document.getElementById('addTaskBtn').addEventListener('click', () => openTaskModal(null));
+document.getElementById('mobileFabBtn').addEventListener('click', () => openTaskModal(null));
 document.getElementById('addHabitBtn').addEventListener('click', () => openModal('habitModal'));
 
 document.getElementById('taskForm').addEventListener('submit', (e) => {
@@ -757,21 +1174,25 @@ document.getElementById('taskForm').addEventListener('submit', (e) => {
   const dayIdx = Number(document.getElementById('taskDayInput').value);
   const time = document.getElementById('taskTimeInput').value;
   const priority = document.getElementById('taskPriorityInput').value;
+  const editRef = document.getElementById('editingTaskRef').value;
   if (!title) return;
 
-  state.days[dayIdx].tasks.push({
-    id: `task_${Date.now()}`,
-    time,
-    title,
-    priority,
-    done: false
-  });
+  if (editRef) {
+    const [oldDayStr, oldId] = editRef.split(':');
+    const oldDay = Number(oldDayStr);
+    const oldTask = state.days[oldDay].tasks.find(x => x.id === oldId);
+    const wasDone = oldTask ? oldTask.done : false;
+    state.days[oldDay].tasks = state.days[oldDay].tasks.filter(x => x.id !== oldId);
+    state.days[dayIdx].tasks.push({ id: oldId, time, title, priority, done: wasDone });
+    showToast(state.lang === 'uz' ? 'Vazifa yangilandi' : 'Task updated');
+  } else {
+    state.days[dayIdx].tasks.push({ id: `task_${Date.now()}`, time, title, priority, done: false });
+    showToast(state.lang === 'uz' ? "Vazifa qo'shildi" : 'Task added');
+  }
+
   saveState();
   renderAll();
-  e.target.reset();
-  document.getElementById('taskTimeInput').value = '09:00';
   closeModal('taskModal');
-  showToast('Task added');
 });
 
 document.getElementById('habitForm').addEventListener('submit', (e) => {
@@ -779,25 +1200,18 @@ document.getElementById('habitForm').addEventListener('submit', (e) => {
   const name = document.getElementById('habitNameInput').value.trim();
   const category = document.getElementById('habitCategoryInput').value;
   if (!name) return;
-
-  state.habits.push({
-    id: `habit_${Date.now()}`,
-    name,
-    category,
-    checks: [false, false, false, false, false, false, false]
-  });
+  state.habits.push({ id: `habit_${Date.now()}`, name, category, checks: [false, false, false, false, false, false, false] });
   saveState();
   renderAll();
   e.target.reset();
   closeModal('habitModal');
-  showToast('New habit created');
 });
 
 document.getElementById('createTemplateBtn').addEventListener('click', () => {
-  const name = prompt('Enter new template name:');
+  const name = prompt(state.lang === 'uz' ? 'Yangi shablon nomi:' : 'New template name:');
   if (!name || !name.trim()) return;
   const currentTasks = state.days.flatMap((d, idx) =>
-    d.tasks.slice(0, 2).map(t => ({ day: idx, time: t.time, title: t.title, priority: t.priority }))
+    d.tasks.slice(0, 2).map(x => ({ day: idx, time: x.time, title: x.title, priority: x.priority }))
   );
   state.templates.push({
     id: `tpl_${Date.now()}`,
@@ -808,7 +1222,6 @@ document.getElementById('createTemplateBtn').addEventListener('click', () => {
   });
   saveState();
   renderHabitsView();
-  showToast(`Template "${name.trim()}" saved`);
 });
 
 document.getElementById('archiveCurrentWeekBtn').addEventListener('click', () => {
@@ -823,11 +1236,11 @@ document.getElementById('archiveCurrentWeekBtn').addEventListener('click', () =>
   });
   saveState();
   renderHabitsView();
-  showToast('Current week archived');
+  showToast(state.lang === 'uz' ? 'Hafta arxivga saqlandi' : 'Week archived');
 });
 
 document.getElementById('editFocusBtn').addEventListener('click', () => {
-  const nextTitle = prompt('Weekly focus title:', state.weeklyFocus.title);
+  const nextTitle = prompt(t('weekly_focus'), state.weeklyFocus.title);
   if (nextTitle && nextTitle.trim()) {
     state.weeklyFocus.title = nextTitle.trim();
     saveState();
@@ -841,7 +1254,7 @@ document.getElementById('saveInitialsBtn').addEventListener('click', () => {
     state.initials = val;
     saveState();
     applyTheme();
-    showToast('Profile initials updated');
+    showToast(state.lang === 'uz' ? 'Saqlandi' : 'Saved');
   }
 });
 
@@ -853,15 +1266,111 @@ document.getElementById('exportDataBtn').addEventListener('click', () => {
   a.download = 'focusweek-backup.json';
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Backup exported');
+});
+
+document.getElementById('importDataInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = JSON.parse(reader.result);
+      state = { ...structuredClone(DEFAULT_STATE), ...imported };
+      saveState();
+      renderAll();
+      showToast(state.lang === 'uz' ? "Ma'lumotlar tiklandi" : 'Backup imported');
+    } catch {
+      showToast('Invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
 });
 
 document.getElementById('resetDataBtn').addEventListener('click', () => {
-  if (!confirm('Reset all tasks, habits, and notes to default demo data?')) return;
+  if (!confirm(state.lang === 'uz' ? "Barcha ma'lumotlarni standart holatga qaytarasizmi?" : 'Reset to demo data?')) return;
   state = structuredClone(DEFAULT_STATE);
   saveState();
   renderAll();
-  showToast('Demo data restored');
+});
+
+// Optional Supabase REST Cloud Sync (table: focusweek_sync(id text primary key, data jsonb))
+document.getElementById('saveCloudConfigBtn').addEventListener('click', () => {
+  state.cloud.url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+  state.cloud.key = document.getElementById('sbKeyInput').value.trim();
+  state.cloud.syncId = document.getElementById('sbSyncIdInput').value.trim() || 'focusweek-main';
+  saveState();
+  applyTheme();
+  showToast(state.lang === 'uz' ? 'Bulut sozlamasi saqlandi' : 'Cloud config saved');
+});
+
+document.getElementById('cloudPushBtn').addEventListener('click', async () => {
+  if (!state.cloud.url || !state.cloud.key) {
+    showToast(state.lang === 'uz' ? 'Avval Supabase URL va Key kiriting' : 'Enter Supabase URL and Key first');
+    return;
+  }
+  try {
+    const res = await fetch(`${state.cloud.url}/rest/v1/focusweek_sync`, {
+      method: 'POST',
+      headers: {
+        apikey: state.cloud.key,
+        Authorization: `Bearer ${state.cloud.key}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify({ id: state.cloud.syncId, data: state })
+    });
+    if (!res.ok) throw new Error(res.statusText);
+    showToast(state.lang === 'uz' ? 'Bulutga saqlandi ✓' : 'Synced to cloud ✓');
+  } catch {
+    showToast(state.lang === 'uz' ? "Bulutga ulanishda xato (focusweek_sync jadvalini tekshiring)" : 'Cloud sync error');
+  }
+});
+
+document.getElementById('cloudPullBtn').addEventListener('click', async () => {
+  if (!state.cloud.url || !state.cloud.key) {
+    showToast(state.lang === 'uz' ? 'Avval Supabase URL va Key kiriting' : 'Enter Supabase URL and Key first');
+    return;
+  }
+  try {
+    const res = await fetch(`${state.cloud.url}/rest/v1/focusweek_sync?id=eq.${encodeURIComponent(state.cloud.syncId)}&select=data`, {
+      headers: { apikey: state.cloud.key, Authorization: `Bearer ${state.cloud.key}` }
+    });
+    const rows = await res.json();
+    if (rows && rows[0] && rows[0].data) {
+      state = { ...structuredClone(DEFAULT_STATE), ...rows[0].data };
+      saveState();
+      renderAll();
+      showToast(state.lang === 'uz' ? 'Bulutdan yuklandi ✓' : 'Loaded from cloud ✓');
+    } else {
+      showToast(state.lang === 'uz' ? "Bulutda ma'lumot topilmadi" : 'No cloud record found');
+    }
+  } catch {
+    showToast(state.lang === 'uz' ? 'Bulutdan yuklashda xato' : 'Cloud pull error');
+  }
+});
+
+// PWA Registration & Install Prompt
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+});
+
+document.getElementById('installPwaBtn').addEventListener('click', async () => {
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt = null;
+  } else {
+    showToast(state.lang === 'uz'
+      ? 'Brauzer menyusidan "Add to Home screen" ni bosing'
+      : 'Use browser menu → "Add to Home screen"');
+  }
 });
 
 window.addEventListener('resize', () => renderTasksView());
