@@ -96,7 +96,13 @@ const I18N = {
     pomoPause: 'Pauza',
     pomoReady: 'Tayyor',
     pomoRunning: 'Fokus jarayonida...',
-    pomoDone: 'Sessiya yakunlandi!'
+    pomoDone: 'Sessiya yakunlandi!',
+    ai_assistant_title: 'Sora AI Assistant',
+    open_chat: 'Suhbat →',
+    ai_bento_hint: "Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang",
+    ai_key_label: 'Sora AI (Gemini API Key — Ixtiyoriy)',
+    ai_key_sub: 'Kalitsiz ham ishlaydi; Gemini kaliti bilan yanada aqlli javoblar beradi',
+    empty_sora_sub: "Bugungi reja bo'sh. Birinchi muhim qadamni qo'shamizmi?" 
   },
   en: {
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -193,7 +199,13 @@ const I18N = {
     pomoPause: 'Pause',
     pomoReady: 'Ready',
     pomoRunning: 'Deep focus in progress...',
-    pomoDone: 'Session complete!'
+    pomoDone: 'Session complete!',
+    ai_assistant_title: 'Sora AI Assistant',
+    open_chat: 'Chat →',
+    ai_bento_hint: 'Ask for daily planning, focus insights, or quick task creation',
+    ai_key_label: 'Sora AI (Gemini API Key — Optional)',
+    ai_key_sub: 'Works offline too; add a Gemini key for live AI coaching',
+    empty_sora_sub: 'No tasks for this day yet. Ready to set your first focus?' 
   }
 };
 
@@ -607,7 +619,14 @@ function renderTasksView() {
                 <button class="task-mini-btn danger" data-delete-task="${idx}:${task.id}" title="Delete">✕</button>
               </div>
             </div>
-          `).join('') : `<div class="empty-day">${t('no_tasks')}</div>`}
+          `).join('') : `
+            <div class="empty-day-card">
+              <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="empty-sora-avatar" />
+              <div class="empty-day-title">${t('no_tasks')}</div>
+              <div class="empty-day-sub">${t('empty_sora_sub')}</div>
+              <button class="btn-primary" style="padding:7px 14px;font-size:0.78rem;" data-quick-add-day="${idx}">+ ${t('add_task')}</button>
+            </div>
+          `}
         </div>
 
         <div class="daily-note-box">
@@ -1510,3 +1529,207 @@ document.getElementById('installPwaBtn').addEventListener('click', async () => {
 window.addEventListener('resize', () => renderTasksView());
 
 renderAll();
+
+
+// === FOCUSWEEK v2.1 — QUICK ADD DAY & SORA AI ASSISTANT ===
+document.addEventListener('click', (e) => {
+  const quickBtn = e.target.closest('[data-quick-add-day]');
+  if (quickBtn) {
+    const dayIdx = Number(quickBtn.dataset.quickAddDay);
+    if (typeof openTaskModal === 'function') {
+      openTaskModal(dayIdx);
+    } else {
+      document.getElementById('taskDayInput').value = String(dayIdx);
+      openModal('taskModal');
+    }
+  }
+});
+
+const aiHistory = [];
+
+function getAiContextSummary() {
+  const week = getCurrentWeek();
+  const todayIdx = getTodayIndex();
+  const todayTasks = (week.days[todayIdx] && week.days[todayIdx].tasks) || [];
+  const pendingToday = todayTasks.filter(x => !x.done);
+  const doneToday = todayTasks.filter(x => x.done);
+  const stats = getWeekStats();
+  const xp = (state.rpg && state.rpg.xp) || 0;
+  const lvl = (state.rpg && state.rpg.level) || 1;
+  const streak = (state.rpg && state.rpg.streak) || 1;
+  return { todayIdx, todayTasks, pendingToday, doneToday, stats, xp, lvl, streak };
+}
+
+function appendAiMessage(role, text) {
+  const box = document.getElementById('aiChatMessages');
+  if (!box) return;
+  const div = document.createElement('div');
+  div.className = `ai-msg ${role}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function initAiGreetingIfEmpty() {
+  const box = document.getElementById('aiChatMessages');
+  if (!box || box.children.length > 0) return;
+  const ctx = getAiContextSummary();
+  const badge = document.getElementById('aiModeBadge');
+  if (badge) {
+    badge.textContent = state.aiKey
+      ? (state.lang === 'uz' ? 'Gemini Live • Ulangan' : 'Gemini Live • Connected')
+      : (state.lang === 'uz' ? 'Smart Coach • Tayyor' : 'Smart Coach • Ready');
+  }
+  const msg = state.lang === 'uz'
+    ? `Salom! Men Sora AI. Hozir Lv.${ctx.lvl} (${ctx.xp} XP), bugun ${ctx.pendingToday.length} ta bajarilmagan vazifa bor. Reja tuzish yoki "Vazifa qo'sh: ..." deb yozishingiz mumkin.`
+    : `Hi! I'm Sora AI. You're Lv.${ctx.lvl} (${ctx.xp} XP) with ${ctx.pendingToday.length} pending tasks today. Ask me to plan your day or type "Add task: ..."`;
+  appendAiMessage('assistant', msg);
+}
+
+function openAiModal(initialPrompt) {
+  initAiGreetingIfEmpty();
+  openModal('aiModal');
+  if (initialPrompt) {
+    handleAiPrompt(initialPrompt);
+  }
+}
+
+function tryAddTaskFromAi(prompt) {
+  const m = prompt.match(/^(?:vazifa qo['’`]?sh|qo['’`]?sh|add task|add)\s*[:\-]?\s*(.+)$/i);
+  if (!m) return null;
+  const title = m[1].trim();
+  if (!title) return null;
+  const week = getCurrentWeek();
+  const dayIdx = typeof state.selectedMobileDay === 'number' ? state.selectedMobileDay : getTodayIndex();
+  const newTask = {
+    id: 't_' + Date.now(),
+    title,
+    time: '19:00',
+    priority: 'High',
+    done: false
+  };
+  week.days[dayIdx].tasks.push(newTask);
+  saveState();
+  renderAll();
+  const dayName = t('days')[dayIdx] || '';
+  return state.lang === 'uz'
+    ? `✓ "${title}" (${dayName}, 19:00, Yuqori) vazifalarga qo'shildi!`
+    : `✓ Added "${title}" to ${dayName} at 19:00 (High)!`;
+}
+
+function buildLocalAiReply(prompt) {
+  const added = tryAddTaskFromAi(prompt);
+  if (added) return added;
+
+  const ctx = getAiContextSummary();
+  const q = prompt.toLowerCase();
+
+  if (q.includes('tahlil') || q.includes('reja') || q.includes('plan') || q.includes('today') || q.includes('bugun')) {
+    if (!ctx.pendingToday.length) {
+      return state.lang === 'uz'
+        ? `Bugungi barcha vazifalar bajarilgan (${ctx.doneToday.length}/${ctx.todayTasks.length})! Ertagangi muhim ishdan 1 ta qo'shib, 25 daqiqa chuqur fokus qilishingiz mumkin.`
+        : `All tasks for today are done (${ctx.doneToday.length}/${ctx.todayTasks.length})! You can queue 1 high-priority task for tomorrow.`;
+    }
+    const top = ctx.pendingToday.slice(0, 3).map((x, i) => `${i + 1}. ${x.title} (${x.time})`).join('\n');
+    return state.lang === 'uz'
+      ? `Bugungi eng muhim fokus tartibi:\n${top}\n\nTavsiya: 1-vazifa uchun 25:00 Pomodoro taymerini yoqing — tugatsangiz +15 XP olasiz.`
+      : `Top focus order for today:\n${top}\n\nTip: Start a 25:00 Pomodoro for #1 to earn +15 XP.`;
+  }
+
+  if (q.includes('motiv') || q.includes('fokus') || q.includes('focus') || q.includes('charch')) {
+    return state.lang === 'uz'
+      ? `Sizda hozir ${ctx.streak} kunlik seriya va ${ctx.xp} XP bor. Kichik qadam eng kuchli qurol: atigi 15 daqiqa Sprint taymerini qo'ying va chalg'ituvchi narsalarni yoping.`
+      : `You're on a ${ctx.streak}-day streak with ${ctx.xp} XP. Start a quick 15m Sprint timer and clear just one task to keep momentum.`;
+  }
+
+  if (q.includes('ielts') || q.includes('oqish') || q.includes("o'qish") || q.includes('study')) {
+    return state.lang === 'uz'
+      ? `Samarali o'qish bloki:\n• 25 daqiqa faol mashq (telefon ovozsiz)\n• 5 daqiqa tanaffus\n• Xatolarni daftarga yozib chiqish.\nXohlasangiz, "Vazifa qo'sh: IELTS mashqi" deb yozing, darhol jadvalga qo'shaman.`
+      : `High-retention study block:\n• 25m active practice (no phone)\n• 5m break\n• 10m error review.\nType "Add task: Study session" anytime to schedule it.`;
+  }
+
+  return state.lang === 'uz'
+    ? `Haftalik natijangiz: ${ctx.stats.pct}% (${ctx.stats.done}/${ctx.stats.total}). Menga "Bugungi rejamni tahlil qil", "Motivatsiya ber" yoki "Vazifa qo'sh: ..." deb yozishingiz mumkin.`
+    : `Weekly progress: ${ctx.stats.pct}% (${ctx.stats.done}/${ctx.stats.total}). Ask me to "Plan today", "Motivate me", or "Add task: ...".`;
+}
+
+async function handleAiPrompt(prompt) {
+  const clean = (prompt || '').trim();
+  if (!clean) return;
+  appendAiMessage('user', clean);
+
+  const localAdded = tryAddTaskFromAi(clean);
+  if (localAdded) {
+    appendAiMessage('assistant', localAdded);
+    return;
+  }
+
+  if (state.aiKey) {
+    const ctx = getAiContextSummary();
+    const sys = `You are Sora, a sleek, calm, intelligent productivity mentor inside FocusWeek. Reply concisely in ${state.lang === 'uz' ? 'Uzbek' : 'English'} (max 4 sentences). User stats: Lv.${ctx.lvl}, ${ctx.xp} XP, ${ctx.streak}d streak, weekly ${ctx.stats.pct}%, pending today: ${ctx.pendingToday.map(t => t.title).join(', ') || 'none'}.`;
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.aiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: sys + '\n\nUser: ' + clean }] }]
+        })
+      });
+      const data = await res.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (reply) {
+        appendAiMessage('assistant', reply.trim());
+        return;
+      }
+    } catch {
+      // Fall back to local coach seamlessly
+    }
+  }
+
+  appendAiMessage('assistant', buildLocalAiReply(clean));
+}
+
+document.getElementById('openAiBtn')?.addEventListener('click', () => openAiModal());
+document.getElementById('openAiFromCardBtn')?.addEventListener('click', () => openAiModal());
+document.getElementById('overviewAiOrbBtn')?.addEventListener('click', () => openAiModal());
+
+document.getElementById('overviewAiForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('overviewAiInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  openAiModal(val);
+});
+
+document.querySelectorAll('[data-ai-prompt]').forEach(btn => {
+  btn.addEventListener('click', () => openAiModal(btn.dataset.aiPrompt));
+});
+
+document.querySelectorAll('[data-ai-modal-prompt]').forEach(btn => {
+  btn.addEventListener('click', () => handleAiPrompt(btn.dataset.aiModalPrompt));
+});
+
+document.getElementById('aiChatForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('aiChatInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  handleAiPrompt(val);
+});
+
+const geminiKeyInput = document.getElementById('geminiKeyInput');
+if (geminiKeyInput && state.aiKey) geminiKeyInput.value = state.aiKey;
+
+document.getElementById('saveAiKeyBtn')?.addEventListener('click', () => {
+  state.aiKey = (document.getElementById('geminiKeyInput')?.value || '').trim();
+  saveState();
+  const badge = document.getElementById('aiModeBadge');
+  if (badge) {
+    badge.textContent = state.aiKey
+      ? (state.lang === 'uz' ? 'Gemini Live • Ulangan' : 'Gemini Live • Connected')
+      : (state.lang === 'uz' ? 'Smart Coach • Tayyor' : 'Smart Coach • Ready');
+  }
+  showToast(state.lang === 'uz' ? 'Sora AI sozlamasi saqlandi ✓' : 'Sora AI key saved ✓');
+});

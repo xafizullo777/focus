@@ -24,10 +24,11 @@
       <div class="topbar-left">
         <a href="#tasks" class="brand" data-view="tasks">
           <span class="brand-icon" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
-              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="currentColor" opacity="0.22"/>
-              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M9 11.5L11.2 13.7L15.5 9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <svg class="duotone-icon" width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="url(#fwShieldGrad)" opacity="0.32"/>
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" stroke="#A78BFA" stroke-width="1.8"/>
+              <path d="M9 11.5L11.2 13.7L15.5 9.2" stroke="#FFB86B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs><linearGradient id="fwShieldGrad" x1="5" y1="3" x2="19" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#7857E8"/><stop offset="1" stop-color="#FFB86B"/></linearGradient></defs>
             </svg>
           </span>
           <span class="brand-name">FocusWeek</span>
@@ -49,6 +50,10 @@
         </button>
 
         <button class="xp-pill-btn" id="topbarXpBtn" data-view-jump="overview" title="Level & XP"><span id="topbarLevelText">Lv.1</span> • <span id="topbarXpText">0 XP</span></button>
+        <button class="ai-orb-btn" id="openAiBtn" title="Sora AI Assistant" aria-label="Sora AI Assistant">
+          <span class="ai-orb-core"></span>
+          <span class="ai-orb-label">AI</span>
+        </button>
         <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026</div>
 
         <button class="lang-pill-btn" id="langQuickToggle" title="Switch Language">UZ</button>
@@ -142,6 +147,31 @@
             <ul class="objectives-list" id="weeklyObjectivesList"></ul>
           </article>
 
+
+          <article class="surface-card overview-ai-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="mini-orb" aria-hidden="true"></span>
+                <h2 data-i18n="ai_assistant_title">Sora AI Assistant</h2>
+              </div>
+              <button class="btn-ghost-sm" id="openAiFromCardBtn" data-i18n="open_chat">Suhbat →</button>
+            </div>
+            <div class="ai-bento-body">
+              <div class="ai-orb-visual" id="overviewAiOrbBtn" role="button" tabindex="0" aria-label="Open Sora AI">
+                <div class="ai-orb-ring"></div>
+                <div class="ai-orb-sphere"></div>
+              </div>
+              <p class="muted-label ai-bento-hint" data-i18n="ai_bento_hint">Kunlik reja, fokus tahlili yoki vazifa qo'shish uchun so'rang</p>
+              <div class="ai-chip-row">
+                <button class="ai-chip-btn" data-ai-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
+                <button class="ai-chip-btn" data-ai-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
+              </div>
+              <form class="ai-inline-form" id="overviewAiForm">
+                <input type="text" id="overviewAiInput" class="text-input" placeholder="Sora AI ga yozing..." />
+                <button type="submit" class="btn-primary ai-send-btn" aria-label="Send">→</button>
+              </form>
+            </div>
+          </article>
 
           <article class="surface-card overview-ach-card">
             <div class="card-head">
@@ -451,6 +481,17 @@
 
             <div class="setting-row">
               <div>
+                <div class="setting-label" data-i18n="ai_key_label">Sora AI (Gemini API Key — Ixtiyoriy)</div>
+                <div class="muted-label" data-i18n="ai_key_sub">Kalitsiz ham ishlaydi; Gemini kaliti bilan yanada aqlli javoblar beradi</div>
+              </div>
+              <div class="inline-form">
+                <input type="password" id="geminiKeyInput" class="text-input" placeholder="AIzaSy..." style="max-width:190px;" />
+                <button class="btn-outline-sm" id="saveAiKeyBtn" data-i18n="save">Saqlash</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
                 <div class="setting-label" data-i18n="backup_label">Ma'lumotlarni eksport / import qilish</div>
                 <div class="muted-label" data-i18n="backup_sub">Barcha ma'lumotlar brauzerda avtomatik saqlanadi</div>
               </div>
@@ -502,26 +543,44 @@
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
     </button>
 
-    <!-- Mobile Bottom Navigation -->
+    <!-- Mobile Floating Frosted Bottom Navigation -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
       <button class="mobile-nav-item" data-view="overview">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.8"></rect>
+          <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#FFB86B" opacity="0.28" stroke="#FFB86B" stroke-width="1.8"></rect>
+          <rect x="3" y="13" width="8" height="8" rx="2.2" stroke="currentColor" stroke-width="1.8"></rect>
+          <rect x="13" y="13" width="8" height="8" rx="2.2" fill="currentColor" opacity="0.24" stroke="currentColor" stroke-width="1.8"></rect>
+        </svg>
         <span data-i18n="nav_overview">Umumiy</span>
       </button>
       <button class="mobile-nav-item active" data-view="tasks">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>
+        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.8"></rect>
+          <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFB86B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
         <span data-i18n="nav_tasks">Vazifalar</span>
       </button>
       <button class="mobile-nav-item" data-view="habits">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
+        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="18" cy="12" r="1.5" fill="#FFB86B"></circle>
+        </svg>
         <span data-i18n="nav_habits">Odatlar</span>
       </button>
       <button class="mobile-nav-item" data-view="analytics">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="13" width="4" height="7" rx="1.4" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.7"></rect>
+          <rect x="10" y="9" width="4" height="11" rx="1.4" fill="#FFB86B" opacity="0.32" stroke="#FFB86B" stroke-width="1.7"></rect>
+          <rect x="16" y="4" width="4" height="16" rx="1.4" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="1.7"></rect>
+        </svg>
         <span data-i18n="nav_analytics">Statistika</span>
       </button>
       <button class="mobile-nav-item" data-view="settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <svg class="duotone-icon" width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.7" stroke-dasharray="3 2"></circle>
+          <circle cx="12" cy="12" r="3.2" fill="#FFB86B" opacity="0.35" stroke="#FFB86B" stroke-width="1.8"></circle>
+        </svg>
         <span data-i18n="nav_settings">Sozlamalar</span>
       </button>
     </nav>
@@ -648,6 +707,35 @@
         <p class="muted-label" id="celebSubtitle"></p>
       </div>
       <button class="btn-primary" style="width:100%;margin-top:14px;" data-close-modal="celebrationModal" data-i18n="continue_btn">Davom etish</button>
+    </div>
+  </div>
+
+  <!-- Sora AI Assistant Modal -->
+  <div class="modal-backdrop" id="aiModal" hidden>
+    <div class="modal-card ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+      <div class="modal-head">
+        <div class="ai-modal-head-left">
+          <img src="./assets/mentor-sora.webp" alt="Sora AI" class="ai-modal-avatar" />
+          <div>
+            <h3 id="aiModalTitle">Sora AI Assistant</h3>
+            <span class="muted-label" id="aiModeBadge">Smart Coach • Tayyor</span>
+          </div>
+        </div>
+        <button class="icon-btn" data-close-modal="aiModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="ai-chat-messages" id="aiChatMessages"></div>
+
+      <div class="ai-chip-row" style="margin-bottom:10px;">
+        <button class="ai-chip-btn" data-ai-modal-prompt="Bugungi rejamni tahlil qil">✨ Reja tahlili</button>
+        <button class="ai-chip-btn" data-ai-modal-prompt="Fokus va motivatsiya ber">⚡ Motivatsiya</button>
+        <button class="ai-chip-btn" data-ai-modal-prompt="Vazifa qo'sh: 25 daqiqa IELTS Reading">➕ Vazifa qo'sh</button>
+      </div>
+
+      <form id="aiChatForm" class="ai-inline-form">
+        <input type="text" id="aiChatInput" class="text-input" placeholder="Savol bering yoki 'Vazifa qo'sh: ...' deb yozing" autocomplete="off" required />
+        <button type="submit" class="btn-primary ai-send-btn">Yuborish</button>
+      </form>
     </div>
   </div>
 
