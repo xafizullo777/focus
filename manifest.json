@@ -1,13 +1,13 @@
 {
-  "name": "Alya Focus — Shaxsiy O'qish Yordamchisi",
-  "short_name": "Alya Focus",
+  "name": "FocusMate — Shaxsiy O'qish Yordamchisi",
+  "short_name": "FocusMate",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#11101B",
   "theme_color": "#11101B",
   "icons": [
     {
-      "src": "./assets/alya-avatar.webp",
+      "src": "./assets/dragon-avatar.webp",
       "sizes": "256x256",
       "type": "image/webp"
     }

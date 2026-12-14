@@ -1,17 +1,15 @@
-const CACHE_NAME = 'alya-focus-v1.0';
+const CACHE_NAME = 'focusmate-v1.2';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=1.0',
-  './app.js?v=1.0',
+  './styles.css?v=1.2',
+  './app.js?v=1.2',
   './manifest.json',
-  './assets/alya-default.webp',
-  './assets/alya-focused.webp',
-  './assets/alya-happy.webp',
-  './assets/alya-strict.webp',
-  './assets/alya-thinking.webp',
-  './assets/alya-relaxed.webp',
-  './assets/alya-avatar.webp'
+  './assets/bg-cyber.webp',
+  './assets/bg-lofi.webp',
+  './assets/bg-aurora.webp',
+  './assets/dragon-companion.webp',
+  './assets/dragon-avatar.webp'
 ];
 
 self.addEventListener('install', (e) => {
