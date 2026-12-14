@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FocusMate — Shaxsiy O'qish Yordamchisi</title>
-  <meta name="description" content="Shaffof shisha effektli shaxsiy o'qish yordamchisi, Dars Ilovalari Paneli, Qattiq Fokus Qulfi, Task va Statistika rejimlari." />
+  <meta name="description" content="FocusMate v1.5 — Android ilova qulfi, o'rnatilgan dars ilovalari paneli, Star Dragon kompanioni, Task va Statistika rejimlari." />
   <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.4" />
+  <link rel="stylesheet" href="./styles.css?v=1.5" />
 </head>
 <body>
   <div class="app-stage" id="appStage">
@@ -75,13 +75,13 @@
     <section class="study-dock-card" id="studyDockCard" aria-label="Dars ilovalari paneli">
       <div class="study-dock-head">
         <div class="study-dock-title-wrap">
-          <span class="study-dock-title">📚 Dars Ilovalari</span>
+          <span class="study-dock-title" id="studyDockTitle">📚 Dars Ilovalari</span>
           <button type="button" class="lock-toggle-pill active" id="strictLockToggleBtn" title="Qattiq Qulf Rejimi">
             <span id="strictLockLabel">🔒 Qattiq Qulf: ON</span>
           </button>
         </div>
         <div class="study-dock-head-btns">
-          <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova qo'shish / tahrirlash">＋</button>
+          <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova tanlash / qo'shish">＋</button>
           <button type="button" class="dock-mini-btn" id="collapseDockBtn" title="Yashirish / Ko'rsatish">▾</button>
         </div>
       </div>
@@ -129,16 +129,13 @@
           <button type="button" class="close-btn" id="closeFocusBtn" aria-label="Yopish">✕</button>
         </div>
 
-        <!-- Strict Lock Status Banner -->
         <div class="strict-lock-banner" id="strictLockBanner" hidden>
           <span id="strictLockBannerText">🔒 QULF FAOL • Tugashigacha chiqib bo'lmaydi</span>
           <span class="strict-all-pct" id="strictAllPctBadge">Jami: 0%</span>
         </div>
 
-        <!-- Escape / Distraction Warning Alert -->
         <div class="escape-alert" id="escapeAlert" hidden></div>
 
-        <!-- Live Task Progress Strip -->
         <div class="focus-task-banner" id="focusTaskBanner" hidden>
           <div class="focus-task-banner-top">
             <span class="prio-chip" id="focusTaskPrioChip">Eng kerakli</span>
@@ -147,10 +144,9 @@
           <div class="mini-progress-track">
             <div class="mini-progress-fill" id="focusTaskBarFill" style="width:0%"></div>
           </div>
-          <p class="focus-rule-note">⏱ Vaqt 00:00 ga yetgandagina 100% bo'ladi. Ruxsatsiz boshqa ilovaga chiqsangiz taymer to'xtaydi!</p>
+          <p class="focus-rule-note">⏱ Vaqt 00:00 ga yetgandagina 100% bo'ladi. Ruxsatsiz ilovaga kirsangiz tizim sizni qaytaradi!</p>
         </div>
 
-        <!-- Presets shown only for Free Focus / Break -->
         <div class="focus-presets" id="focusPresetsRow">
           <button type="button" class="preset-pill active" data-mins="25">25m Classic</button>
           <button type="button" class="preset-pill" data-mins="50">50m Deep</button>
@@ -176,7 +172,6 @@
           </div>
         </div>
 
-        <!-- Whitelisted Study Apps accessible inside Lock Mode -->
         <div class="lock-allowed-apps" id="lockAllowedAppsWrap" hidden>
           <div class="lock-allowed-label">📚 Ruxsat etilgan dars ilovalari (chalg'ish hisoblanmaydi):</div>
           <div class="lock-allowed-row" id="lockAllowedAppsRow"></div>
@@ -195,7 +190,6 @@
           <button type="button" class="btn-glass" id="focusFreeModeBtn" hidden>⚡ Erkin taymer</button>
         </div>
 
-        <!-- 5-Second Hold-to-Unlock Emergency Button (Only when Strictly Locked) -->
         <div class="emergency-unlock-wrap" id="emergencyUnlockWrap" hidden>
           <button type="button" class="emergency-hold-btn" id="emergencyHoldBtn">
             <span class="emergency-hold-bar" id="emergencyHoldBar"></span>
@@ -205,39 +199,56 @@
       </div>
     </div>
 
-    <!-- STUDY APPS MANAGER DRAWER -->
+    <!-- STUDY APPS MANAGER DRAWER (Native Android Installed App Picker + Web Fallback) -->
     <div class="modal-backdrop" id="appsDrawer" hidden>
       <div class="drawer-card drawer-tall">
         <div class="drawer-head">
           <div>
-            <h2>Dars Ilovalarini Sozlash</h2>
-            <p class="muted-text">Faqat o'qish uchun ruxsat etilgan sayt/ilovalarni kiriting</p>
+            <h2>Dars Ilovalarini Tanlash</h2>
+            <p class="muted-text" id="appsDrawerSubtitle">Faqat o'qish uchun ruxsat etilgan ilovalarni belgilang</p>
           </div>
           <button type="button" class="close-btn" data-close="appsDrawer">✕</button>
         </div>
 
-        <form class="add-task-form-v2" id="addStudyAppForm">
-          <div class="add-task-row2">
-            <input type="text" id="newAppIcon" class="glass-input" value="📘" maxlength="4" style="width:52px;text-align:center;" title="Belgi" />
-            <input type="text" id="newAppName" class="glass-input" placeholder="Nomi (masalan: Quizlet)" required style="flex:1;" />
+        <!-- NATIVE APK SECTION: Permissions + All Installed Phone Apps -->
+        <div id="nativeAppsSection" hidden>
+          <div class="native-perm-box">
+            <div class="drawer-section-title" style="margin-bottom:6px;">🔐 Haqiqiy Android Qulf Ruxsatlari</div>
+            <div class="native-perm-row">
+              <button type="button" class="btn-glass btn-sm" id="permUsageBtn">1. Usage Access: Tekshirish</button>
+              <button type="button" class="btn-glass btn-sm" id="permOverlayBtn">2. Ustidan chiqish: Tekshirish</button>
+            </div>
           </div>
-          <div class="add-task-row2">
-            <input type="url" id="newAppUrl" class="glass-input" placeholder="Havola (https://quizlet.com)" required style="flex:1;" />
-            <button type="submit" class="btn-primary-glow" style="padding:9px 14px;">+ Qo'shish</button>
+
+          <input type="text" id="nativeAppSearch" class="glass-input" placeholder="🔍 Telefondagi ilovani qidiring (Quizlet, Anki, PDF...)" style="width:100%;margin-bottom:10px;" />
+          <div class="tasks-list" id="nativeInstalledAppsList"></div>
+        </div>
+
+        <!-- WEB FALLBACK SECTION (Shown when opened in Chrome instead of FocusMate.apk) -->
+        <div id="webAppsSection">
+          <div class="android-pin-tip" style="margin-top:0;margin-bottom:12px;">
+            <strong>📱 Haqiqiy Android ilova tanlash va qulf uchun:</strong><br/>
+            GitHub → <b>Actions</b> bo'limidan tayyor <b>FocusMate.apk</b> ni yuklab o'rnating. APK ichida telefoningizdagi barcha o'rnatilgan ilovalar avtomatik chiqadi!
           </div>
-        </form>
 
-        <div class="drawer-section-title">Sizning dars ilovalaringiz</div>
-        <div class="tasks-list" id="studyAppsManagerList"></div>
+          <form class="add-task-form-v2" id="addStudyAppForm">
+            <div class="add-task-row2">
+              <input type="text" id="newAppIcon" class="glass-input" value="📘" maxlength="4" style="width:52px;text-align:center;" title="Belgi" />
+              <input type="text" id="newAppName" class="glass-input" placeholder="Nomi (masalan: Quizlet)" required style="flex:1;" />
+            </div>
+            <div class="add-task-row2">
+              <input type="url" id="newAppUrl" class="glass-input" placeholder="Havola (https://quizlet.com)" required style="flex:1;" />
+              <button type="submit" class="btn-primary-glow" style="padding:9px 14px;">+ Qo'shish</button>
+            </div>
+          </form>
 
-        <div class="android-pin-tip">
-          <strong>📱 Android'da 100% jismoniy qulf (Home tugmasini yopish):</strong><br/>
-          Telefoningizda <em>Sozlamalar → Xavfsizlik → Ilovani mahkamlash (App Pinning)</em> ni yoqing va FocusMate ni ekranga qadab qo'ying.
+          <div class="drawer-section-title">Saqlangan dars havolalari</div>
+          <div class="tasks-list" id="studyAppsManagerList"></div>
         </div>
       </div>
     </div>
 
-    <!-- TASK REJIMI DRAWER (3 Priority Tiers + Timer-Verified Progress) -->
+    <!-- TASK REJIMI DRAWER -->
     <div class="modal-backdrop" id="tasksDrawer" hidden>
       <div class="drawer-card drawer-tall">
         <div class="drawer-head">
@@ -428,6 +439,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=1.4"></script>
+  <script src="./app.js?v=1.5"></script>
 </body>
 </html>

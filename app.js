@@ -1,5 +1,5 @@
-const STORAGE_KEY = 'focusmate_dragon_v14';
-const PREV_KEYS = ['focusmate_dragon_v13', 'focusmate_dragon_v12'];
+const STORAGE_KEY = 'focusmate_dragon_v15';
+const PREV_KEYS = ['focusmate_dragon_v14', 'focusmate_dragon_v13', 'focusmate_dragon_v12'];
 const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
 const PRIO_META = {
@@ -24,6 +24,14 @@ const DEFAULT_STUDY_APPS = [
   { id: 'app_trans',   icon: '🌐', name: 'Tarjimon', url: 'https://translate.google.com' }
 ];
 
+function isNativeAndroid() {
+  try {
+    return Boolean(window.AndroidFocus && typeof window.AndroidFocus.isNativeApp === 'function' && window.AndroidFocus.isNativeApp());
+  } catch {
+    return false;
+  }
+}
+
 function todayKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -42,6 +50,7 @@ const DEFAULT_STATE = {
   focusSessionsToday: 0,
   chatCountToday: 0,
   studyApps: DEFAULT_STUDY_APPS,
+  nativeAllowedApps: [], // [{ name, pkg, icon }] when inside FocusMate.apk
   tasks: [
     { id: 't1', title: 'IELTS Reading — Passage 1 mashqi', priority: 'critical', targetSeconds: 25 * 60, spentSeconds: 0, done: false },
     { id: 't2', title: 'SAT Math — 15 ta masala yechish', priority: 'needed', targetSeconds: 25 * 60, spentSeconds: 0, done: false },
@@ -52,7 +61,7 @@ const DEFAULT_STATE = {
   messages: [
     {
       role: 'alya',
-      text: "Salom! Yuqoridagi panelga faqat dars ilovalaringizni qo'ying. Task boshlaganda Qattiq Qulf yoqiladi — 100% tugagach dam olish ochiladi!",
+      text: "Salom! Yuqoridagi panelga faqat dars ilovalaringizni tanlab qo'ying. Task boshlaganda Qattiq Qulf yoqiladi — 100% tugagach dam olish ochiladi!",
       action: { type: 'open-tasks', label: '✅ Task rejimini boshlash', xp: '🔒 Qulf' }
     }
   ]
@@ -93,6 +102,7 @@ function loadState() {
     const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
     merged.tasks = Array.isArray(merged.tasks) ? merged.tasks.map(normalizeTask) : structuredClone(DEFAULT_STATE.tasks);
     merged.studyApps = Array.isArray(merged.studyApps) && merged.studyApps.length ? merged.studyApps : structuredClone(DEFAULT_STUDY_APPS);
+    if (!Array.isArray(merged.nativeAllowedApps)) merged.nativeAllowedApps = [];
     if (typeof merged.strictLock !== 'boolean') merged.strictLock = true;
     if (!merged.dailyStats || typeof merged.dailyStats !== 'object') merged.dailyStats = {};
     return merged;
@@ -107,10 +117,19 @@ let deferredPwaPrompt = null;
 let activePrioFilter = 'all';
 let wakeLockSentinel = null;
 let authorizedStudyExitUntil = 0;
+let installedNativeAppsCache = null;
 
 function saveState() {
   recordTodayStat();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function syncNativeAllowedPackages() {
+  if (!isNativeAndroid()) return;
+  try {
+    const pkgs = (state.nativeAllowedApps || []).map(a => a.pkg);
+    window.AndroidFocus.setAllowedApps(JSON.stringify(pkgs));
+  } catch {}
 }
 
 function getTaskPct(task) {
@@ -223,16 +242,48 @@ function renderHud() {
 
   const lockBtn = document.getElementById('strictLockToggleBtn');
   lockBtn.classList.toggle('active', !!state.strictLock);
-  document.getElementById('strictLockLabel').textContent = state.strictLock ? '🔒 Qattiq Qulf: ON' : '🔓 Qulf: OFF';
+  document.getElementById('strictLockLabel').textContent = state.strictLock
+    ? (isNativeAndroid() ? '🔒 Android Qulf: ON' : '🔒 Qattiq Qulf: ON')
+    : '🔓 Qulf: OFF';
 }
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
 
-/* === STUDY APPS DOCK & MANAGER === */
+/* === STUDY APPS DOCK (NATIVE ANDROID APPS + WEB FALLBACK) === */
 function renderStudyDock() {
   const grid = document.getElementById('studyDockGrid');
+  const lockRow = document.getElementById('lockAllowedAppsRow');
+  const nativeMode = isNativeAndroid();
+
+  if (nativeMode) {
+    document.getElementById('studyDockTitle').textContent = '📱 Dars Ilovalari';
+    const apps = state.nativeAllowedApps || [];
+    const tiles = apps.slice(0, 7).map(a => `
+      <button type="button" class="study-app-tile" data-launch-native-pkg="${escapeHtml(a.pkg)}" data-launch-native-name="${escapeHtml(a.name)}">
+        <img src="${a.icon}" alt="${escapeHtml(a.name)}" class="study-app-img" />
+        <span class="study-app-name">${escapeHtml(a.name)}</span>
+      </button>
+    `).join('');
+    grid.innerHTML = tiles + `
+      <button type="button" class="study-app-tile add-tile" id="dockAddTileBtn">
+        <span class="study-app-emoji">＋</span>
+        <span class="study-app-name">Ilova tanlash</span>
+      </button>
+    `;
+    lockRow.innerHTML = apps.length
+      ? apps.map(a => `
+          <button type="button" class="lock-app-chip" data-launch-native-pkg="${escapeHtml(a.pkg)}" data-launch-native-name="${escapeHtml(a.name)}">
+            <img src="${a.icon}" alt="" class="lock-app-img" />
+            <span>${escapeHtml(a.name)}</span>
+          </button>
+        `).join('')
+      : `<span class="muted-text" style="font-size:0.7rem;">Hali dars ilovasi tanlanmagan</span>`;
+    return;
+  }
+
+  // Web mode fallback
   const apps = state.studyApps || [];
   const tiles = apps.slice(0, 7).map(a => `
     <a class="study-app-tile" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" data-study-app-launch="${escapeHtml(a.name)}">
@@ -240,16 +291,12 @@ function renderStudyDock() {
       <span class="study-app-name">${escapeHtml(a.name)}</span>
     </a>
   `).join('');
-
   grid.innerHTML = tiles + `
     <button type="button" class="study-app-tile add-tile" id="dockAddTileBtn">
       <span class="study-app-emoji">＋</span>
       <span class="study-app-name">Qo'shish</span>
     </button>
   `;
-
-  // Also mirror into Lock Screen allowed apps strip
-  const lockRow = document.getElementById('lockAllowedAppsRow');
   lockRow.innerHTML = apps.map(a => `
     <a class="lock-app-chip" href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" data-study-app-launch="${escapeHtml(a.name)}">
       <span>${escapeHtml(a.icon || '📘')}</span>
@@ -258,11 +305,80 @@ function renderStudyDock() {
   `).join('');
 }
 
+function updateNativePermissionButtons() {
+  if (!isNativeAndroid()) return;
+  try {
+    const hasUsage = window.AndroidFocus.hasUsagePermission();
+    const hasOverlay = window.AndroidFocus.hasOverlayPermission();
+    const uBtn = document.getElementById('permUsageBtn');
+    const oBtn = document.getElementById('permOverlayBtn');
+    uBtn.textContent = hasUsage ? '1. Usage Access ✓' : '1. Usage Access (Yoqish)';
+    uBtn.classList.toggle('ok', hasUsage);
+    oBtn.textContent = hasOverlay ? '2. Ustidan chiqish ✓' : '2. Ustidan chiqish (Yoqish)';
+    oBtn.classList.toggle('ok', hasOverlay);
+  } catch {}
+}
+
+function renderNativeInstalledApps(filter = '') {
+  const list = document.getElementById('nativeInstalledAppsList');
+  if (!isNativeAndroid()) return;
+  if (!installedNativeAppsCache) {
+    try {
+      installedNativeAppsCache = JSON.parse(window.AndroidFocus.getInstalledApps() || '[]');
+    } catch {
+      installedNativeAppsCache = [];
+    }
+  }
+  const q = filter.trim().toLowerCase();
+  const selectedSet = new Set((state.nativeAllowedApps || []).map(a => a.pkg));
+  const items = installedNativeAppsCache.filter(a => !q || a.name.toLowerCase().includes(q) || a.pkg.toLowerCase().includes(q));
+
+  // Show selected apps first
+  items.sort((a, b) => (selectedSet.has(b.pkg) ? 1 : 0) - (selectedSet.has(a.pkg) ? 1 : 0));
+
+  if (!items.length) {
+    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:14px;">Ilova topilmadi.</p>`;
+    return;
+  }
+
+  list.innerHTML = items.slice(0, 60).map(a => {
+    const isSel = selectedSet.has(a.pkg);
+    return `
+      <div class="native-app-row ${isSel ? 'selected' : ''}">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <img src="${a.icon}" alt="" class="study-app-img" />
+          <div style="min-width:0;">
+            <div style="font-size:0.82rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.name)}</div>
+            <div style="font-size:0.64rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.pkg)}</div>
+          </div>
+        </div>
+        <button type="button" class="btn-sm ${isSel ? 'btn-primary-glow' : 'btn-glass'}" data-toggle-native-pkg="${escapeHtml(a.pkg)}">
+          ${isSel ? '✓ Tanlangan' : '+ Tanlash'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function openAppsDrawer() {
+  const nativeMode = isNativeAndroid();
+  document.getElementById('nativeAppsSection').hidden = !nativeMode;
+  document.getElementById('webAppsSection').hidden = nativeMode;
+  if (nativeMode) {
+    document.getElementById('appsDrawerSubtitle').textContent = "Telefoningizdagi dars ilovalarini belgilang — qolganlari bloklanadi";
+    updateNativePermissionButtons();
+    renderNativeInstalledApps(document.getElementById('nativeAppSearch').value || '');
+  } else {
+    renderStudyAppsManager();
+  }
+  document.getElementById('appsDrawer').hidden = false;
+}
+
 function renderStudyAppsManager() {
   const list = document.getElementById('studyAppsManagerList');
   const apps = state.studyApps || [];
   if (!apps.length) {
-    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:12px;">Hozircha dars ilovasi qo'shilmagan.</p>`;
+    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:12px;">Hozircha dars havolasi qo'shilmagan.</p>`;
     return;
   }
   list.innerHTML = apps.map(a => `
@@ -376,7 +492,7 @@ function renderTasksDrawer() {
 
   const quests = [
     { title: '1 ta vazifani taymer bilan 100% tugatish', done: stats.fullDone >= 1, xp: '+40 XP' },
-    { title: 'Chalg\'imasdan (0 marta chiqib) o\'qish', done: state.focusSessionsToday >= 1 && state.escapeCountToday === 0, xp: '+35 XP' },
+    { title: "Chalg'imasdan (0 marta chiqib) o'qish", done: state.focusSessionsToday >= 1 && state.escapeCountToday === 0, xp: '+35 XP' },
     { title: 'Barcha vazifalarni 100% qilib dam olishni ochish', done: stats.totalTasks > 0 && stats.donePct >= 100, xp: '+60 XP' }
   ];
   document.getElementById('questsList').innerHTML = quests.map(q => `
@@ -470,7 +586,7 @@ function renderStatsDrawer() {
   document.getElementById('statsWeekBars').innerHTML = bars.join('');
 }
 
-/* === FULLSCREEN, WAKELOCK & STRICT FOCUS LOCK TIMER === */
+/* === FULLSCREEN, WAKELOCK & NATIVE ANDROID FOCUS LOCK === */
 const RING_CIRC = 578.05;
 const focus = {
   taskId: null,
@@ -492,6 +608,12 @@ function isStrictlyLockedNow() {
 }
 
 async function enterLockEnvironment() {
+  if (isNativeAndroid()) {
+    try {
+      syncNativeAllowedPackages();
+      window.AndroidFocus.setLockActive(true, focus.taskTitle);
+    } catch {}
+  }
   try {
     if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
       await document.documentElement.requestFullscreen().catch(() => {});
@@ -505,6 +627,9 @@ async function enterLockEnvironment() {
 }
 
 async function exitLockEnvironment() {
+  if (isNativeAndroid()) {
+    try { window.AndroidFocus.setLockActive(false, ''); } catch {}
+  }
   try {
     if (document.fullscreenElement && document.exitFullscreen) {
       await document.exitFullscreen().catch(() => {});
@@ -517,6 +642,18 @@ async function exitLockEnvironment() {
     }
   } catch {}
 }
+
+// Callback fired from Android FocusGuardService when user tries to open a blocked app!
+window.onNativeAppBlocked = function (blockedPkg) {
+  state.escapeCountToday = (state.escapeCountToday || 0) + 1;
+  awardXp(-10, '');
+  setMood('strict');
+  const alertEl = document.getElementById('escapeAlert');
+  alertEl.textContent = `🔒 Ruxsatsiz ilova bloklandi (${blockedPkg})! -10 XP. Faqat belgilangan dars ilovalariga ruxsat bor.`;
+  alertEl.hidden = false;
+  document.getElementById('focusOverlay').hidden = false;
+  renderStatsDrawer();
+};
 
 function formatClock(sec) {
   const s = Math.max(0, Math.floor(sec));
@@ -836,13 +973,12 @@ function syncActiveTimerOnLoad() {
   }
 }
 
-/* === ANTI-ESCAPE DISTRACTION GUARD === */
+/* === WEB-MODE ANTI-ESCAPE GUARD (Native APK uses FocusGuardService instead!) === */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (isStrictlyLockedNow()) {
+    if (isStrictlyLockedNow() && !isNativeAndroid()) {
       const isAuthorized = Date.now() < authorizedStudyExitUntil;
       if (!isAuthorized) {
-        // Unauthorized app switch during Strict Lock: immediately pause timer & penalize!
         state.escapeCountToday = (state.escapeCountToday || 0) + 1;
         stopFocusTimer(true);
         awardXp(-10, '');
@@ -856,6 +992,7 @@ document.addEventListener('visibilitychange', () => {
     }
   } else {
     if (focus.running) runTimerTick();
+    if (!document.getElementById('appsDrawer').hidden) updateNativePermissionButtons();
   }
 });
 
@@ -1099,19 +1236,39 @@ document.getElementById('chatForm').addEventListener('submit', (e) => {
 });
 
 document.addEventListener('click', (e) => {
+  const nativeLaunch = e.target.closest('[data-launch-native-pkg]');
+  if (nativeLaunch && isNativeAndroid()) {
+    const pkg = nativeLaunch.dataset.launchNativePkg;
+    const ok = window.AndroidFocus.launchApp(pkg);
+    if (!ok) showToast('Ilovani ochib bo\'lmadi');
+    return;
+  }
+
+  const toggleNative = e.target.closest('[data-toggle-native-pkg]');
+  if (toggleNative && isNativeAndroid()) {
+    const pkg = toggleNative.dataset.toggleNativePkg;
+    const exists = state.nativeAllowedApps.some(a => a.pkg === pkg);
+    if (exists) {
+      state.nativeAllowedApps = state.nativeAllowedApps.filter(a => a.pkg !== pkg);
+    } else {
+      const found = (installedNativeAppsCache || []).find(a => a.pkg === pkg);
+      if (found) state.nativeAllowedApps.push(found);
+    }
+    saveState();
+    syncNativeAllowedPackages();
+    renderStudyDock();
+    renderNativeInstalledApps(document.getElementById('nativeAppSearch').value || '');
+    return;
+  }
+
   const studyAppLaunch = e.target.closest('[data-study-app-launch]');
   if (studyAppLaunch) {
-    // Whitelisted study app opened: grant 60s authorized study window so anti-escape guard won't penalize!
     authorizedStudyExitUntil = Date.now() + 60 * 1000;
     showToast(`📚 Ruxsat etilgan dars ilovasi: ${studyAppLaunch.dataset.studyAppLaunch}`);
     return;
   }
 
-  if (e.target.closest('#dockAddTileBtn')) {
-    renderStudyAppsManager();
-    document.getElementById('appsDrawer').hidden = false;
-    return;
-  }
+  if (e.target.closest('#dockAddTileBtn')) { openAppsDrawer(); return; }
 
   const delStudyApp = e.target.closest('[data-del-study-app]');
   if (delStudyApp) {
@@ -1171,25 +1328,29 @@ document.addEventListener('click', (e) => {
   }
 });
 
+document.getElementById('permUsageBtn').addEventListener('click', () => {
+  if (isNativeAndroid()) window.AndroidFocus.requestUsagePermission();
+});
+document.getElementById('permOverlayBtn').addEventListener('click', () => {
+  if (isNativeAndroid()) window.AndroidFocus.requestOverlayPermission();
+});
+document.getElementById('nativeAppSearch').addEventListener('input', (e) => {
+  renderNativeInstalledApps(e.target.value);
+});
+
 document.getElementById('strictLockToggleBtn').addEventListener('click', () => {
   state.strictLock = !state.strictLock;
   saveState();
   renderHud();
-  showToast(state.strictLock ? '🔒 Qattiq Qulf yoqildi — chiqib ketsangiz taymer to\'xtaydi' : '🔓 Qattiq Qulf o\'chirildi');
+  showToast(state.strictLock ? "🔒 Qattiq Qulf yoqildi" : "🔓 Qattiq Qulf o'chirildi");
 });
 
 document.getElementById('collapseDockBtn').addEventListener('click', () => {
   document.getElementById('studyDockCard').classList.toggle('collapsed');
 });
 
-document.getElementById('openAppsManagerBtn').addEventListener('click', () => {
-  renderStudyAppsManager();
-  document.getElementById('appsDrawer').hidden = false;
-});
-document.getElementById('openAppsQuickBtn').addEventListener('click', () => {
-  renderStudyAppsManager();
-  document.getElementById('appsDrawer').hidden = false;
-});
+document.getElementById('openAppsManagerBtn').addEventListener('click', openAppsDrawer);
+document.getElementById('openAppsQuickBtn').addEventListener('click', openAppsDrawer);
 
 document.getElementById('addStudyAppForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -1204,14 +1365,14 @@ document.getElementById('addStudyAppForm').addEventListener('submit', (e) => {
   renderStudyAppsManager();
   document.getElementById('newAppName').value = '';
   document.getElementById('newAppUrl').value = '';
-  showToast(`📚 "${name}" dars paneliga qo'shildi ✓`);
+  showToast(`📚 "${name}" qo'shildi ✓`);
 });
 
 const DRAGON_TAPS = [
   { mood: 'default', text: "✨ Qattiq Qulf bilan 100% ga yetkazamiz!" },
   { mood: 'focused', text: "⚡ Faqat ruxsat etilgan dars ilovalaridan foydalaning!" },
   { mood: 'happy', text: "🌟 Barcha mashqlar tugasa dam olish ochiladi!" },
-  { mood: 'strict', text: "🔥 Chalg'imang — chiqib ketsangiz -10 XP ketadi!" }
+  { mood: 'strict', text: "🔥 Chalg'imang — chiqib ketsangiz qulf qaytaradi!" }
 ];
 let tapIdx = 0;
 document.getElementById('companionStage').addEventListener('click', () => {
@@ -1368,6 +1529,7 @@ document.getElementById('installPwaBtn').addEventListener('click', async () => {
 function initApp() {
   setMood(state.mood || 'default');
   setBackground(state.bg || 'cyber');
+  syncNativeAllowedPackages();
   renderHud();
   renderStudyDock();
   renderChat();

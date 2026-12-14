@@ -549,3 +549,48 @@ button, input, select { font-family: inherit; color: inherit; }
   opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Native Android App Icons & Permission Box (v1.5) */
+.study-app-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.lock-app-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.native-perm-box {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(120, 87, 232, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.32);
+  margin-bottom: 10px;
+}
+.native-perm-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.native-perm-row .btn-glass.ok {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #A7F3D0;
+}
+.native-app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.native-app-row.selected {
+  background: rgba(120, 87, 232, 0.22);
+  border-color: var(--accent-light);
+}
