@@ -1629,3 +1629,112 @@ button, input, select, textarea {
   .daily-perf-grid { grid-template-columns: repeat(2, 1fr); }
   .toast { bottom: 78px; right: 14px; left: 14px; text-align: center; }
 }
+
+/* Wallpaper Background Layer & Glassmorphism (v1.3) */
+.bg-wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.35s ease, background-image 0.35s ease;
+  pointer-events: none;
+}
+
+.bg-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right, rgba(11, 16, 27, 0.25), rgba(11, 16, 27, 0.72));
+}
+
+[data-theme="light"] .bg-wallpaper::after {
+  background: linear-gradient(180deg, rgba(244, 247, 251, 0.78), rgba(244, 247, 251, 0.88));
+}
+
+body.has-wallpaper .bg-wallpaper {
+  opacity: 1;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+body.has-wallpaper .surface-card,
+body.has-wallpaper .day-column,
+body.has-wallpaper .weekend-rail {
+  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.has-wallpaper .task-card,
+body.has-wallpaper .template-card,
+body.has-wallpaper .archive-row,
+body.has-wallpaper .daily-perf-tile,
+body.has-wallpaper .mobile-habit-card {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+
+.wallpaper-setting-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.wallpaper-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 0.16s, transform 0.14s;
+}
+
+.wallpaper-card:hover {
+  border-color: var(--accent-light, var(--accent));
+}
+
+.wallpaper-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wp-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+}
+
+.wp-thumb.wp-none {
+  background: linear-gradient(135deg, var(--bg), var(--surface-hover));
+  border: 1px dashed var(--border-strong);
+}
+
+.wp-name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .wallpaper-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

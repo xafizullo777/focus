@@ -59,6 +59,9 @@ const I18N = {
     color_mode_sub: "Tungi (Dark) yoki Kunduzgi (Light) ko'rinish",
     accent_color: 'Asosiy rang',
     accent_color_sub: 'Saytning asosiy aksent rangini tanlang',
+    wallpaper_label: 'Orqa fon rasmi',
+    wallpaper_sub: "Minimalist ko'k orqa fonlardan birini tanlang",
+    wp_none: 'Rasmsiz',
     profile_backup: 'Profil, PWA va Zaxira',
     profile_initials: 'Profil harflari',
     profile_initials_sub: "Yuqori o'ng burchakdagi avatar belgisi",
@@ -150,6 +153,9 @@ const I18N = {
     color_mode_sub: 'Switch between Dark Slate and clean Light mode',
     accent_color: 'Accent Color',
     accent_color_sub: 'Choose your primary highlight hue',
+    wallpaper_label: 'Background Wallpaper',
+    wallpaper_sub: 'Choose a minimalist blue wallpaper behind the UI',
+    wp_none: 'None',
     profile_backup: 'Profile, PWA & Backup',
     profile_initials: 'Profile Initials',
     profile_initials_sub: 'Shown in the top-right avatar badge',
@@ -199,6 +205,7 @@ const DEFAULT_STATE = {
   weekOffset: 0,
   theme: 'dark',
   accent: 'blue',
+  wallpaper: 'sapphire',
   initials: 'XM',
   showWeekend: false,
   selectedMobileDay: 0,
@@ -434,6 +441,24 @@ function applyTheme() {
   document.querySelectorAll('[data-set-accent]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.setAccent === state.accent);
   });
+  const wpMap = {
+    sapphire: "url('./assets/bg-sapphire.webp')",
+    obsidian: "url('./assets/bg-obsidian.webp')",
+    aurora: "url('./assets/bg-aurora.webp')"
+  };
+  const wpEl = document.getElementById('bgWallpaper');
+  const wpKey = state.wallpaper || 'sapphire';
+  if (wpMap[wpKey]) {
+    wpEl.style.backgroundImage = wpMap[wpKey];
+    document.body.classList.add('has-wallpaper');
+  } else {
+    wpEl.style.backgroundImage = 'none';
+    document.body.classList.remove('has-wallpaper');
+  }
+  document.querySelectorAll('[data-set-wallpaper]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.setWallpaper === wpKey);
+  });
+
 
   document.getElementById('sbUrlInput').value = state.cloud.url || '';
   document.getElementById('sbKeyInput').value = state.cloud.key || '';
@@ -1106,6 +1131,16 @@ document.addEventListener('click', (e) => {
     state.theme = themeBtn.dataset.setTheme;
     saveState();
     applyTheme();
+    return;
+  }
+
+
+  const wpBtn = e.target.closest('[data-set-wallpaper]');
+  if (wpBtn) {
+    state.wallpaper = wpBtn.dataset.setWallpaper;
+    saveState();
+    applyTheme();
+    showToast(state.lang === 'uz' ? 'Orqa fon yangilandi' : 'Wallpaper updated');
     return;
   }
 

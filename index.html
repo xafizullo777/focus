@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="bg-wallpaper" id="bgWallpaper" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Top Desktop / Mobile Header -->
     <header class="topbar">
@@ -357,6 +358,31 @@
                 </button>
               </div>
             </div>
+            <div class="setting-row wallpaper-setting-row">
+              <div style="width:100%;">
+                <div class="setting-label" data-i18n="wallpaper_label">Orqa fon rasmi</div>
+                <div class="muted-label" data-i18n="wallpaper_sub">Minimalist ko'k orqa fonlardan birini tanlang</div>
+              </div>
+              <div class="wallpaper-grid">
+                <button class="wallpaper-card active" data-set-wallpaper="sapphire">
+                  <span class="wp-thumb" style="background-image:url('./assets/bg-sapphire.webp')"></span>
+                  <span class="wp-name">Sapphire Silk</span>
+                </button>
+                <button class="wallpaper-card" data-set-wallpaper="obsidian">
+                  <span class="wp-thumb" style="background-image:url('./assets/bg-obsidian.webp')"></span>
+                  <span class="wp-name">Obsidian Glass</span>
+                </button>
+                <button class="wallpaper-card" data-set-wallpaper="aurora">
+                  <span class="wp-thumb" style="background-image:url('./assets/bg-aurora.webp')"></span>
+                  <span class="wp-name">Midnight Aurora</span>
+                </button>
+                <button class="wallpaper-card" data-set-wallpaper="none">
+                  <span class="wp-thumb wp-none"></span>
+                  <span class="wp-name" data-i18n="wp_none">Rasmsiz</span>
+                </button>
+              </div>
+            </div>
+
           </article>
 
           <article class="surface-card">
