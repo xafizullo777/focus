@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="sage">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusWeek — Weekly Planner & Habit Tracker</title>
+  <meta name="description" content="Minimalist weekly task planner, habit tracker, reusable templates, and analytics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Desktop / Mobile Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="#tasks" class="brand" data-nav="tasks">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" fill="currentColor" opacity="0.2"/>
+              <path d="M5 4.5C5 3.67 5.67 3 6.5 3H17.5C18.33 3 19 3.67 19 4.5V14.8C19 16.2 18.25 17.5 17.04 18.2L12.75 20.68C12.29 20.95 11.71 20.95 11.25 20.68L6.96 18.2C5.75 17.5 5 16.2 5 14.8V4.5Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M9 11.5L11.2 13.7L15.5 9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">FocusWeek</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <button class="nav-tab" data-view="overview">Overview</button>
+          <button class="nav-tab active" data-view="tasks">Tasks</button>
+          <button class="nav-tab" data-view="habits">Habits</button>
+          <button class="nav-tab" data-view="analytics">Analytics</button>
+          <button class="nav-tab" data-view="settings">Settings</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026 • Week 51</div>
+        <button class="icon-btn" id="themeQuickToggle" title="Toggle Dark/Light theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="avatar-btn" id="avatarBtn" data-view-jump="settings" title="Settings">EM</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="main-content" id="mainContent">
+      <!-- OVERVIEW / DASHBOARD VIEW -->
+      <section class="view" id="view-overview">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Weekly Overview</h1>
+            <p class="page-subtitle">Your completion summary, daily momentum, and core focus for the week</p>
+          </div>
+          <div class="stat-pills" id="overviewStatPills"></div>
+        </div>
+
+        <div class="overview-grid">
+          <article class="surface-card overview-ring-card">
+            <div class="card-head">
+              <h2>Weekly Completion</h2>
+              <span class="muted-label" id="overviewWeekLabel">Dec 14 – Dec 20</span>
+            </div>
+            <div class="big-ring-wrap" id="overviewBigRing"></div>
+            <p class="ring-caption" id="overviewTasksDoneText">0 / 0 Tasks Done</p>
+          </article>
+
+          <article class="surface-card overview-activity-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <h2>Weekly Activity</h2>
+              </div>
+              <span class="muted-label">Daily completion %</span>
+            </div>
+            <div class="bar-chart" id="overviewBarChart"></div>
+          </article>
+
+          <article class="surface-card overview-focus-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                <h2>Weekly Focus</h2>
+              </div>
+              <button class="btn-ghost-sm" id="editFocusBtn">Edit</button>
+            </div>
+            <div class="focus-goal-title" id="weeklyFocusTitle">Launch UI Redesign</div>
+            <div class="focus-badge" id="weeklyFocusBadge">4 of 5 Objectives Met</div>
+            <ul class="objectives-list" id="weeklyObjectivesList"></ul>
+          </article>
+
+          <article class="surface-card overview-today-card">
+            <div class="card-head">
+              <h2>Today's Priority Tasks</h2>
+              <button class="btn-ghost-sm" data-view-jump="tasks">Open Board →</button>
+            </div>
+            <div class="overview-today-list" id="overviewTodayList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TASKS / WEEKLY PLANNER VIEW -->
+      <section class="view active" id="view-tasks">
+        <div class="tasks-toolbar">
+          <div class="week-nav">
+            <button class="icon-square-btn" id="prevWeekBtn" aria-label="Previous week">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h1 class="week-range-title" id="weekRangeTitle">Dec 14 - Dec 20, 2026</h1>
+            <button class="icon-square-btn" id="nextWeekBtn" aria-label="Next week">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <button class="btn-outline-sm" id="todayBtn">Today</button>
+          </div>
+
+          <div class="tasks-controls">
+            <div class="filter-group" role="tablist" aria-label="Task filters">
+              <button class="filter-pill active" data-filter="all">All</button>
+              <button class="filter-pill" data-filter="High">High Priority</button>
+              <button class="filter-pill" data-filter="completed">Completed</button>
+            </div>
+
+            <div class="search-wrap">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="taskSearchInput" class="search-input" placeholder="Search tasks..." aria-label="Search tasks" />
+            </div>
+
+            <button class="btn-primary" id="addTaskBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Task
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Day Switcher -->
+        <div class="mobile-day-bar" id="mobileDayBar"></div>
+
+        <!-- Desktop Columns + Weekend Drawer -->
+        <div class="planner-layout">
+          <div class="days-grid" id="daysGrid"></div>
+          <button class="weekend-rail" id="weekendRailBtn" aria-label="Toggle Friday to Sunday">
+            <span class="rail-label" id="weekendRailLabel">Fri – Sun</span>
+            <span class="rail-arrow">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- HABITS & TEMPLATES VIEW -->
+      <section class="view" id="view-habits">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Habits &amp; Templates</h1>
+            <p class="page-subtitle">Track recurring routines and apply reusable weekly presets</p>
+          </div>
+          <div class="stat-pills" id="habitsStatPills"></div>
+        </div>
+
+        <article class="surface-card habit-tracker-card">
+          <div class="card-head wrap-head">
+            <div class="card-head-title">
+              <span class="section-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><path d="M9 14l2 2 4-4"></path></svg>
+              </span>
+              <div>
+                <h2>Habit Tracker</h2>
+                <p class="muted-label">Weekly routine completion</p>
+              </div>
+            </div>
+            <div class="habit-head-actions">
+              <span class="progress-summary-pill" id="habitTotalBadge">Total Progress: 76% • 32/42 Completed</span>
+              <button class="btn-outline-sm" id="addHabitBtn">+ New Habit</button>
+            </div>
+          </div>
+
+          <div class="habit-table-wrap">
+            <table class="habit-table">
+              <thead>
+                <tr>
+                  <th>Habit</th>
+                  <th>Category</th>
+                  <th class="center">Mon</th>
+                  <th class="center">Tue</th>
+                  <th class="center">Wed</th>
+                  <th class="center">Thu</th>
+                  <th class="center">Fri</th>
+                  <th class="center">Sat</th>
+                  <th class="center">Sun</th>
+                  <th>Progress</th>
+                  <th class="center"></th>
+                </tr>
+              </thead>
+              <tbody id="habitTableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Habit Cards -->
+          <div class="mobile-habits-list" id="mobileHabitsList"></div>
+        </article>
+
+        <div class="habits-bottom-grid">
+          <article class="surface-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="section-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="9" y1="22" x2="9" y2="10"></line></svg>
+                </span>
+                <div>
+                  <h2>Weekly Templates</h2>
+                  <p class="muted-label">Reusable schedule presets</p>
+                </div>
+              </div>
+              <button class="btn-ghost-sm" id="createTemplateBtn">+ Create</button>
+            </div>
+            <div class="templates-grid" id="templatesGrid"></div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <div class="card-head-title">
+                <span class="section-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+                <div>
+                  <h2>Past Weeks Archive</h2>
+                  <p class="muted-label">Previous weekly completion rates</p>
+                </div>
+              </div>
+              <button class="btn-ghost-sm" id="archiveCurrentWeekBtn">Save Current</button>
+            </div>
+            <div class="archive-list" id="archiveList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ANALYTICS VIEW -->
+      <section class="view" id="view-analytics">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-subtitle">Consistency trends, priority balance, and productivity velocity</p>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <article class="surface-card analytics-kpi-card">
+            <span class="muted-label">Weekly Consistency</span>
+            <div class="kpi-row">
+              <strong class="kpi-value" id="analyticsConsistencyVal">92%</strong>
+              <span class="kpi-delta positive">+6% vs last week</span>
+            </div>
+            <div class="sparkline-wrap" id="analyticsSparkline"></div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-head">
+              <h2>Completion by Priority</h2>
+              <span class="muted-label">This week</span>
+            </div>
+            <div class="priority-bars" id="analyticsPriorityBars"></div>
+          </article>
+
+          <article class="surface-card full-span">
+            <div class="card-head">
+              <h2>Day-by-Day Performance</h2>
+              <span class="muted-label">Completed vs. Planned</span>
+            </div>
+            <div class="daily-perf-grid" id="analyticsDailyGrid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Customize appearance, accent color, profile, and local data backup</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <article class="surface-card">
+            <h2 class="settings-section-title">Appearance</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Color Mode</div>
+                <div class="muted-label">Switch between dark workspace and clean light mode</div>
+              </div>
+              <div class="segmented-control">
+                <button class="seg-btn active" data-set-theme="dark">Dark</button>
+                <button class="seg-btn" data-set-theme="light">Light</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Accent Color</div>
+                <div class="muted-label">Choose your primary highlight hue</div>
+              </div>
+              <div class="accent-picker">
+                <button class="accent-swatch active" data-set-accent="sage" title="Sage Green">
+                  <span class="swatch-dot" style="background:#a3c98c"></span> Sage
+                </button>
+                <button class="accent-swatch" data-set-accent="rose" title="Rose Coral">
+                  <span class="swatch-dot" style="background:#f299a7"></span> Rose
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <h2 class="settings-section-title">Profile &amp; Backup</h2>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Profile Initials</div>
+                <div class="muted-label">Shown in the top-right avatar badge</div>
+              </div>
+              <div class="inline-form">
+                <input type="text" id="initialsInput" maxlength="2" class="text-input sm" value="EM" />
+                <button class="btn-outline-sm" id="saveInitialsBtn">Save</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Export / Reset Local Data</div>
+                <div class="muted-label">All changes are automatically saved in your browser</div>
+              </div>
+              <div class="inline-form">
+                <button class="btn-outline-sm" id="exportDataBtn">Export JSON</button>
+                <button class="btn-danger-sm" id="resetDataBtn">Reset Demo</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="mobile-nav-item" data-view="overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="mobile-nav-item active" data-view="tasks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 12l2 2 4-4"></path></svg>
+        <span>Tasks</span>
+      </button>
+      <button class="mobile-nav-item" data-view="habits">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg>
+        <span>Habits</span>
+      </button>
+      <button class="mobile-nav-item" data-view="analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Analytics</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-head">
+        <h3 id="taskModalTitle">Add New Task</h3>
+        <button class="icon-btn" data-close-modal="taskModal" aria-label="Close">✕</button>
+      </div>
+      <form id="taskForm" class="modal-form">
+        <label class="field">
+          <span>Task Title</span>
+          <input type="text" id="taskTitleInput" class="text-input" placeholder="e.g., Prepare sprint review slides" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Day</span>
+            <select id="taskDayInput" class="text-input">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Time</span>
+            <input type="time" id="taskTimeInput" class="text-input" value="09:00" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Priority</span>
+          <select id="taskPriorityInput" class="text-input">
+            <option value="High">High</option>
+            <option value="Med" selected>Med</option>
+            <option value="Low">Low</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline-sm" data-close-modal="taskModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Habit Modal -->
+  <div class="modal-backdrop" id="habitModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <div class="modal-head">
+        <h3 id="habitModalTitle">Add New Habit</h3>
+        <button class="icon-btn" data-close-modal="habitModal" aria-label="Close">✕</button>
+      </div>
+      <form id="habitForm" class="modal-form">
+        <label class="field">
+          <span>Habit Name</span>
+          <input type="text" id="habitNameInput" class="text-input" placeholder="e.g., Drink 3L Water" required />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="habitCategoryInput" class="text-input">
+            <option value="Routine">Routine</option>
+            <option value="Focus">Focus</option>
+            <option value="Learning">Learning</option>
+            <option value="Wellness">Wellness</option>
+            <option value="Study">Study</option>
+            <option value="Health">Health</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline-sm" data-close-modal="habitModal">Cancel</button>
+          <button type="submit" class="btn-primary">Create Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
