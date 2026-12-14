@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="uz" data-theme="dark" data-accent="blue">
+<html lang="uz" data-theme="dark" data-accent="purple">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>FocusWeek — Weekly Planner &amp; Habit Tracker</title>
   <meta name="description" content="Minimalist weekly task planner, Pomodoro focus timer, habit tracker, streak heatmap, and analytics." />
-  <meta name="theme-color" content="#0b101b" />
+  <meta name="theme-color" content="#11101B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -48,6 +48,7 @@
           <span id="topbarTimerText">25:00</span>
         </button>
 
+        <button class="xp-pill-btn" id="topbarXpBtn" data-view-jump="overview" title="Level & XP"><span id="topbarLevelText">Lv.1</span> • <span id="topbarXpText">0 XP</span></button>
         <div class="topbar-date-chip" id="topbarDateChip">Dec 14 – Dec 20, 2026</div>
 
         <button class="lang-pill-btn" id="langQuickToggle" title="Switch Language">UZ</button>
@@ -77,6 +78,35 @@
           </div>
           <div class="stat-pills" id="overviewStatPills"></div>
         </div>
+
+        
+        <!-- Sora Mentor & RPG Hero Card -->
+        <article class="surface-card mentor-hero-card">
+          <div class="mentor-hero-left">
+            <div class="mentor-avatar-wrap">
+              <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="mentor-avatar-img" />
+            </div>
+            <div class="mentor-speech">
+              <div class="mentor-badge-row">
+                <span class="mentor-tag">Mentor Sora</span>
+                <span class="xp-rank-tag" id="overviewRankTag">Lv.1 • Novice Planner</span>
+                <span class="streak-tag" id="overviewStreakTag">🔥 1d Streak</span>
+              </div>
+              <p class="mentor-message" id="mentorGreetingText">Xush kelibsiz! Bugungi eng muhim vazifadan boshlang va XP yig'ing.</p>
+              <div class="xp-bar-wrap">
+                <div class="xp-bar-labels">
+                  <span id="overviewXpLabel">0 / 150 XP</span>
+                  <span id="overviewXpPct">0%</span>
+                </div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" id="overviewXpFill" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="mentor-quests-col">
+            <div class="quests-head" data-i18n="daily_quests">Kunlik topshiriqlar</div>
+            <div class="quests-mini-list" id="overviewQuestsList"></div>
+          </div>
+        </article>
 
         <div class="overview-grid">
           <article class="surface-card overview-ring-card">
@@ -110,6 +140,15 @@
             <div class="focus-goal-title" id="weeklyFocusTitle">Launch UI Redesign</div>
             <div class="focus-badge" id="weeklyFocusBadge">4 / 5</div>
             <ul class="objectives-list" id="weeklyObjectivesList"></ul>
+          </article>
+
+
+          <article class="surface-card overview-ach-card">
+            <div class="card-head">
+              <h2 data-i18n="achievements_title">Yutuqlar (Badges)</h2>
+              <span class="muted-label" id="achCountLabel">0 / 5</span>
+            </div>
+            <div class="ach-grid" id="overviewAchGrid"></div>
           </article>
 
           <article class="surface-card overview-today-card">
@@ -344,7 +383,10 @@
                 <div class="muted-label" data-i18n="accent_color_sub">Saytning asosiy aksent rangini tanlang</div>
               </div>
               <div class="accent-picker">
-                <button class="accent-swatch active" data-set-accent="blue">
+                <button class="accent-swatch active" data-set-accent="purple">
+                  <span class="swatch-dot" style="background:#7857E8"></span> Purple
+                </button>
+                <button class="accent-swatch" data-set-accent="blue">
                   <span class="swatch-dot" style="background:#3b82f6"></span> Blue
                 </button>
                 <button class="accent-swatch" data-set-accent="cyan">
@@ -589,6 +631,23 @@
         <button class="btn-outline-sm" id="pomoResetBtn">Qayta</button>
         <button class="btn-outline-sm" id="pomoFinishBtn">Yakunlash ✓</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- Level-Up / Milestone Celebration Modal -->
+  <div class="modal-backdrop" id="celebrationModal" hidden>
+    <div class="modal-card celebration-modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span class="xp-rank-tag" id="celebXpBadge">+50 XP</span>
+        <button class="icon-btn" data-close-modal="celebrationModal" aria-label="Close">✕</button>
+      </div>
+      <div class="celeb-body">
+        <img src="./assets/mentor-sora.webp" alt="Mentor Sora" class="celeb-avatar" />
+        <h3 id="celebTitle">Ajoyib natija!</h3>
+        <p class="muted-label" id="celebSubtitle"></p>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:14px;" data-close-modal="celebrationModal" data-i18n="continue_btn">Davom etish</button>
     </div>
   </div>
 

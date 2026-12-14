@@ -62,6 +62,9 @@ const I18N = {
     wallpaper_label: 'Orqa fon rasmi',
     wallpaper_sub: "Minimalist ko'k orqa fonlardan birini tanlang",
     wp_none: 'Rasmsiz',
+    daily_quests: 'Kunlik topshiriqlar',
+    achievements_title: 'Yutuqlar (Badges)',
+    continue_btn: 'Davom etish',
     profile_backup: 'Profil, PWA va Zaxira',
     profile_initials: 'Profil harflari',
     profile_initials_sub: "Yuqori o'ng burchakdagi avatar belgisi",
@@ -156,6 +159,9 @@ const I18N = {
     wallpaper_label: 'Background Wallpaper',
     wallpaper_sub: 'Choose a minimalist blue wallpaper behind the UI',
     wp_none: 'None',
+    daily_quests: 'Daily Quests',
+    achievements_title: 'Achievements (Badges)',
+    continue_btn: 'Continue',
     profile_backup: 'Profile, PWA & Backup',
     profile_initials: 'Profile Initials',
     profile_initials_sub: 'Shown in the top-right avatar badge',
@@ -204,14 +210,16 @@ const DEFAULT_STATE = {
   lang: 'uz',
   weekOffset: 0,
   theme: 'dark',
-  accent: 'blue',
-  wallpaper: 'sapphire',
+  accent: 'purple',
+  wallpaper: 'none',
   initials: 'XM',
   showWeekend: false,
   selectedMobileDay: 0,
   activeFilter: 'all',
   searchQuery: '',
   focusMinutes: 145,
+  xp: 0,
+  pomoCompletedCount: 0,
   heatmap: generateInitialHeatmap(),
   cloud: { url: '', key: '', syncId: 'focusweek-main' },
   weeklyFocus: {
@@ -876,13 +884,16 @@ function stopPomodoro() {
   clearInterval(pomo.intervalId);
   pomo.intervalId = null;
   updatePomodoroUI();
+  renderRpgHeaderAndOverview();
 }
 
 function completePomodoroSession() {
   const elapsedMin = Math.max(1, Math.round((pomo.totalSeconds - pomo.remainingSeconds) / 60) || Math.round(pomo.totalSeconds / 60));
   stopPomodoro();
   state.focusMinutes += elapsedMin;
+  state.pomoCompletedCount = (state.pomoCompletedCount || 0) + 1;
   bumpTodayHeatmap();
+  awardXp(40, 'Deep Focus Pomodoro Complete!');
   saveState();
   playChime();
   pomo.remainingSeconds = pomo.totalSeconds;
@@ -910,6 +921,92 @@ function togglePomodoro() {
   }, 1000);
 }
 
+
+function getFocusLevel(xp) {
+  const levels = [
+    { level: 1, title: 'Novice Planner', min: 0, max: 150 },
+    { level: 2, title: 'Focus Apprentice', min: 150, max: 350 },
+    { level: 3, title: 'Routine Architect', min: 350, max: 700 },
+    { level: 4, title: 'Flow Master', min: 700, max: 1200 },
+    { level: 5, title: 'Grand Scholar', min: 1200, max: 2000 }
+  ];
+  let cur = levels[0];
+  for (const l of levels) { if (xp >= l.min) cur = l; }
+  const pct = Math.min(100, Math.round(((xp - cur.min) / Math.max(1, cur.max - cur.min)) * 100));
+  return { ...cur, pct };
+}
+
+function awardXp(amount, reasonTitle) {
+  const before = getFocusLevel(state.xp || 0).level;
+  state.xp = (state.xp || 0) + amount;
+  const after = getFocusLevel(state.xp);
+  if (after.level > before) {
+    document.getElementById('celebXpBadge').textContent = `+${amount} XP`;
+    document.getElementById('celebTitle').textContent = `Level ${after.level}: ${after.title}!`;
+    document.getElementById('celebSubtitle').textContent = reasonTitle || 'Sora: "Ajoyib intizom! Yangi darajaga ko\'tarildingiz."';
+    openModal('celebrationModal');
+  }
+}
+
+function renderRpgHeaderAndOverview() {
+  const xp = state.xp || 0;
+  const lvl = getFocusLevel(xp);
+  document.getElementById('topbarLevelText').textContent = `Lv.${lvl.level}`;
+  document.getElementById('topbarXpText').textContent = `${xp} XP`;
+
+  const rankEl = document.getElementById('overviewRankTag');
+  if (rankEl) rankEl.textContent = `Lv.${lvl.level} • ${lvl.title}`;
+  document.getElementById('overviewXpLabel').textContent = `${xp} / ${lvl.max} XP`;
+  document.getElementById('overviewXpPct').textContent = `${lvl.pct}%`;
+  document.getElementById('overviewXpFill').style.width = `${lvl.pct}%`;
+
+  const stats = getWeekStats();
+  const msgEl = document.getElementById('mentorGreetingText');
+  if (msgEl) {
+    msgEl.textContent = state.lang === 'uz'
+      ? `Sora: Siz bu hafta ${stats.done} ta vazifani bajardingiz (${stats.pct}%). Har bir bajarilgan vazifa va Pomodoro sessiyasi sizga XP olib keladi!`
+      : `Sora: You completed ${stats.done} tasks this week (${stats.pct}%). Every finished task, habit, and Pomodoro earns real XP!`;
+  }
+
+  const habitChecks = state.habits.reduce((acc, h) => acc + h.checks.filter(Boolean).length, 0);
+  const quests = [
+    { label: state.lang === 'uz' ? '3 ta vazifa bajarish' : 'Complete 3 tasks', cur: Math.min(3, stats.done), max: 3, xp: 30 },
+    { label: state.lang === 'uz' ? '5 ta odat belgilash' : 'Check 5 habits', cur: Math.min(5, habitChecks), max: 5, xp: 25 },
+    { label: state.lang === 'uz' ? '1 ta Pomodoro yakunlash' : 'Finish 1 Pomodoro', cur: Math.min(1, state.pomoCompletedCount || 0), max: 1, xp: 40 }
+  ];
+
+  const qList = document.getElementById('overviewQuestsList');
+  if (qList) {
+    qList.innerHTML = quests.map(q => {
+      const done = q.cur >= q.max;
+      return `<div class="quest-row ${done ? 'done' : ''}">
+        <span>${done ? '✓ ' : ''}${q.label} (${q.cur}/${q.max})</span>
+        <span class="quest-xp">+${q.xp} XP</span>
+      </div>`;
+    }).join('');
+  }
+
+  const badges = [
+    { title: 'First Step', desc: '1+ task done', ok: stats.done >= 1 },
+    { title: 'Habit Builder', desc: '10+ habit checks', ok: habitChecks >= 10 },
+    { title: 'Deep Focus', desc: '1+ Pomodoro done', ok: (state.pomoCompletedCount || 0) >= 1 },
+    { title: 'Template Pro', desc: '2+ templates ready', ok: state.templates.length >= 2 },
+    { title: 'Week Hero', desc: '80%+ weekly rate', ok: stats.pct >= 80 }
+  ];
+  const unlockedCount = badges.filter(b => b.ok).length;
+  const achLabel = document.getElementById('achCountLabel');
+  if (achLabel) achLabel.textContent = `${unlockedCount} / ${badges.length}`;
+  const achGrid = document.getElementById('overviewAchGrid');
+  if (achGrid) {
+    achGrid.innerHTML = badges.map(b => `
+      <div class="ach-pill ${b.ok ? 'unlocked' : ''}">
+        <div class="ach-title">${b.ok ? '🏅 ' : '🔒 '}${b.title}</div>
+        <div class="ach-desc">${b.desc}</div>
+      </div>
+    `).join('');
+  }
+}
+
 function renderAll() {
   applyLanguage();
   applyTheme();
@@ -918,6 +1015,7 @@ function renderAll() {
   renderHabitsView();
   renderAnalyticsView();
   updatePomodoroUI();
+  renderRpgHeaderAndOverview();
 }
 
 function switchView(viewName) {
@@ -1012,7 +1110,7 @@ document.addEventListener('click', (e) => {
     const task = state.days[Number(dayIdx)].tasks.find(x => x.id === taskId);
     if (task) {
       task.done = !task.done;
-      if (task.done) bumpTodayHeatmap();
+      if (task.done) { bumpTodayHeatmap(); awardXp(task.priority === 'High' ? 30 : 20, `Completed: ${task.title}`); }
       saveState();
       renderAll();
     }
@@ -1065,7 +1163,7 @@ document.addEventListener('click', (e) => {
     const habit = state.habits.find(h => h.id === hId);
     if (habit) {
       habit.checks[Number(dIdx)] = !habit.checks[Number(dIdx)];
-      if (habit.checks[Number(dIdx)]) bumpTodayHeatmap();
+      if (habit.checks[Number(dIdx)]) { bumpTodayHeatmap(); awardXp(15, `Habit: ${habit.name}`); }
       saveState();
       renderAll();
     }
@@ -1196,6 +1294,7 @@ document.getElementById('pomoResetBtn').addEventListener('click', () => {
   stopPomodoro();
   pomo.remainingSeconds = pomo.totalSeconds;
   updatePomodoroUI();
+  renderRpgHeaderAndOverview();
 });
 document.getElementById('pomoFinishBtn').addEventListener('click', completePomodoroSession);
 

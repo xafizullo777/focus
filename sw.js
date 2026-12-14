@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focusweek-v1.3';
+const CACHE_NAME = 'focusweek-v2.0';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
