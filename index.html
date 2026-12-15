@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/dragon-avatar.webp?v=1.9" />
+  <link rel="apple-touch-icon" href="./assets/dragon-avatar.webp?v=2.1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.9" />
+  <link rel="stylesheet" href="./styles.css?v=2.1" />
 </head>
 <body>
   <div class="app-stage" id="appStage">
@@ -23,6 +23,7 @@
       <img src="./assets/bg-cyber.webp" alt="Cyber Workspace" class="scene-bg active" data-bg="cyber" />
       <img src="./assets/bg-lofi.webp" alt="Lo-Fi Study Desk" class="scene-bg" data-bg="lofi" />
       <img src="./assets/bg-aurora.webp" alt="Aurora Peak" class="scene-bg" data-bg="aurora" />
+      <canvas id="liveBgCanvas" class="live-bg-canvas" aria-hidden="true"></canvas>
       <div class="scene-soft-fade"></div>
     </div>
 
@@ -73,18 +74,21 @@
 
     <!-- STUDY APPS DOCK (In the Upper-Center Window Zone!) -->
     <section class="study-dock-card" id="studyDockCard" aria-label="Dars ilovalari paneli">
-      <div class="study-dock-head">
-        <div class="study-dock-title-wrap">
+      <div class="study-dock-head study-dock-head-v2">
+        <div class="study-dock-top-row">
           <span class="study-dock-title" id="studyDockTitle">📚 Dars Ilovalari</span>
+          <div class="study-dock-head-btns">
+            <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova tanlash / qo'shish">＋</button>
+            <button type="button" class="dock-mini-btn" id="collapseDockBtn" title="Yashirish / Ko'rsatish">▾</button>
+          </div>
+        </div>
+        <div class="study-dock-pills-row">
           <button type="button" class="lock-toggle-pill active" id="strictLockToggleBtn" title="Qattiq Qulf Rejimi">
             <span id="strictLockLabel">🔒 Qattiq Qulf: ON</span>
           </button>
           <button type="button" class="float-pill-btn" id="floatingDragonBtn" title="Boshqa ilovalar ustida suzuvchi Nova">🫧 Suzuvchi</button>
           <button class="nova-wake-pill" id="novaWakeBtn" type="button" title="Nova ovozli chaqiruv (Hey Nova)">✨ Nova</button>
-        </div>
-        <div class="study-dock-head-btns">
-          <button type="button" class="dock-mini-btn" id="openAppsManagerBtn" title="Ilova tanlash / qo'shish">＋</button>
-          <button type="button" class="dock-mini-btn" id="collapseDockBtn" title="Yashirish / Ko'rsatish">▾</button>
+          <button class="nova-auto-pill" id="novaAutoBtn" type="button" title="Nova Avto (Telegram xabar yozish / Accessibility)">⚡ Avto</button>
         </div>
       </div>
       <div class="study-dock-grid" id="studyDockGrid"></div>
@@ -95,7 +99,7 @@
       <div class="companion-aura" id="companionAura"></div>
       <div class="dragon-voice-ring"></div>
       <div class="dragon-particles" id="dragonParticles"></div>
-      <img src="./assets/dragon-companion.webp?v=1.9" alt="Nova" class="companion-sprite" id="companionSprite" />
+      <img src="./assets/dragon-companion.webp?v=2.1" alt="Nova" class="companion-sprite" id="companionSprite" />
       <div class="companion-tag" id="companionTag">✨ Nova • Tayyor</div>
     </div>
 
@@ -389,6 +393,39 @@
             <span>Aurora Tog'</span>
           </button>
         </div>
+
+        <div class="drawer-section-title" style="margin-top:16px;">✨ Jonli Orqa Fon Animatsiyasi</div>
+        <p class="muted-text" style="margin-bottom:10px;">Orqa fonda 60fps silliq harakatlanadigan effektni tanlang</p>
+        <div class="bg-anim-grid" id="bgAnimPickerGrid">
+          <button type="button" class="bg-anim-card active" data-pick-anim="rain">
+            <span class="bg-anim-ico">🌧️</span>
+            <span>Neon Yomg'ir</span>
+          </button>
+          <button type="button" class="bg-anim-card" data-pick-anim="neural">
+            <span class="bg-anim-ico">✨</span>
+            <span>Kiber Tarmoq</span>
+          </button>
+          <button type="button" class="bg-anim-card" data-pick-anim="stars">
+            <span class="bg-anim-ico">🌌</span>
+            <span>Yulduzlar</span>
+          </button>
+          <button type="button" class="bg-anim-card" data-pick-anim="aurora">
+            <span class="bg-anim-ico">🌈</span>
+            <span>Aurora</span>
+          </button>
+          <button type="button" class="bg-anim-card" data-pick-anim="snow">
+            <span class="bg-anim-ico">❄️</span>
+            <span>Tungi Qor</span>
+          </button>
+          <button type="button" class="bg-anim-card" data-pick-anim="embers">
+            <span class="bg-anim-ico">🔥</span>
+            <span>Uchqunlar</span>
+          </button>
+          <button type="button" class="bg-anim-card bg-anim-off" data-pick-anim="none">
+            <span class="bg-anim-ico">⭕</span>
+            <span>Animatsiyasiz</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -443,6 +480,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./app.js?v=1.9"></script>
+  <script src="./app.js?v=2.1"></script>
 </body>
 </html>

@@ -474,7 +474,7 @@ function renderChat() {
     }
     return `
       <div class="msg-row alya">
-        <img src="./assets/dragon-avatar.webp?v=1.9" alt="Nova" class="msg-avatar" />
+        <img src="./assets/dragon-avatar.webp?v=2.1" alt="Nova" class="msg-avatar" />
         <div class="msg-bubble">${escapeHtml(m.text)}</div>
       </div>
       ${actionHtml}
@@ -1256,7 +1256,7 @@ If suggesting a timer, append [FOCUS:25] (or 15, 50, 5). If user asks to add a t
     const box = document.getElementById('chatMessages');
     const typing = document.createElement('div');
     typing.className = 'msg-row alya';
-    typing.innerHTML = `<img src="./assets/dragon-avatar.webp?v=1.9" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
+    typing.innerHTML = `<img src="./assets/dragon-avatar.webp?v=2.1" class="msg-avatar"/><div class="msg-bubble">Yozmoqda...</div>`;
     box.appendChild(typing);
     box.scrollTop = box.scrollHeight;
 
@@ -1799,4 +1799,317 @@ initApp();
       console.warn('Nova voice query error:', e);
     }
   };
+})();
+
+
+// ===== NOVA ACCESSIBILITY (AVTO) PILL BRIDGE (v2.0) =====
+(function initNovaAutoBtn() {
+  const autoBtn = document.getElementById('novaAutoBtn');
+  if (!autoBtn) return;
+
+  function syncAutoBtn() {
+    const on = !!(window.AndroidFocus && typeof window.AndroidFocus.isAccessibilityEnabled === 'function' && window.AndroidFocus.isAccessibilityEnabled());
+    autoBtn.classList.toggle('active', on);
+    autoBtn.textContent = on ? '⚡ Avto: ON' : '⚡ Avto';
+  }
+
+  autoBtn.addEventListener('click', () => {
+    if (!window.AndroidFocus || typeof window.AndroidFocus.requestAccessibilityPermission !== 'function') {
+      if (typeof showToast === 'function') {
+        showToast("⚡ Avto (Telegram xabar yozish) uchun FocusMate.apk (v2.0) ni o'rnating!");
+      }
+      return;
+    }
+    if (window.AndroidFocus.isAccessibilityEnabled()) {
+      if (typeof showToast === 'function') {
+        showToast("✅ Nova Avto yoniq! 'Nova' -> 'Telegramda [Ism] ga [xabar] deb yoz' deng.");
+      }
+    } else {
+      window.AndroidFocus.requestAccessibilityPermission();
+      if (typeof showToast === 'function') {
+        showToast("⚙️ Ro'yxatdan 'FocusMate (Nova)' ni topib yoqing!");
+      }
+    }
+    setTimeout(syncAutoBtn, 800);
+  });
+
+  window.addEventListener('focus', syncAutoBtn);
+  setTimeout(syncAutoBtn, 700);
+})();
+
+
+// ===== v2.1: 60FPS SELECTABLE LIVE BACKGROUND ANIMATION ENGINE =====
+(function initLiveBackgroundEngine() {
+  const canvas = document.getElementById('liveBgCanvas');
+  const grid = document.getElementById('bgAnimPickerGrid');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  const STORAGE_KEY = 'focusmate_live_bg_anim';
+  let currentMode = localStorage.getItem(STORAGE_KEY) || 'rain';
+  let w = 0, h = 0, dpr = 1;
+  let rafId = null;
+  let items = [];
+  let shootingStar = null;
+  let t = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seedParticles();
+  }
+
+  function seedParticles() {
+    items = [];
+    shootingStar = null;
+    if (currentMode === 'rain') {
+      for (let i = 0; i < 65; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 12 + Math.random() * 20,
+          speed: 7 + Math.random() * 6,
+          alpha: 0.16 + Math.random() * 0.28,
+          hue: Math.random() > 0.35 ? '147,197,253' : '192,132,252'
+        });
+      }
+    } else if (currentMode === 'neural') {
+      for (let i = 0; i < 30; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: 1.6 + Math.random() * 2.2,
+          c: Math.random() > 0.5 ? '34,211,238' : '167,139,250'
+        });
+      }
+    } else if (currentMode === 'stars') {
+      for (let i = 0; i < 75; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.7 + Math.random() * 1.7,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.025,
+          vy: -0.06 - Math.random() * 0.12
+        });
+      }
+    } else if (currentMode === 'snow') {
+      for (let i = 0; i < 55; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.55 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          amp: 0.3 + Math.random() * 0.6,
+          alpha: 0.3 + Math.random() * 0.55
+        });
+      }
+    } else if (currentMode === 'embers') {
+      for (let i = 0; i < 42; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.3 + Math.random() * 2.6,
+          vy: -(0.5 + Math.random() * 1.15),
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.55,
+          warm: Math.random() > 0.35 ? '251,191,36' : '249,115,22'
+        });
+      }
+    }
+  }
+
+  function drawFrame() {
+    if (document.hidden || currentMode === 'none') {
+      rafId = null;
+      return;
+    }
+    t += 0.016;
+    ctx.clearRect(0, 0, w, h);
+
+    if (currentMode === 'rain') {
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < items.length; i++) {
+        const d = items[i];
+        ctx.strokeStyle = `rgba(${d.hue},${d.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * 0.18, d.y + d.len);
+        ctx.stroke();
+        d.x -= d.speed * 0.18;
+        d.y += d.speed;
+        if (d.y > h + 20 || d.x < -20) {
+          d.x = Math.random() * (w + 60);
+          d.y = -20 - Math.random() * 40;
+        }
+      }
+    } else if (currentMode === 'neural') {
+      const maxDist = 115;
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        for (let j = i + 1; j < items.length; j++) {
+          const q = items[j];
+          const dx = p.x - q.x, dy = p.y - q.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < maxDist) {
+            const a = (1 - dist / maxDist) * 0.28;
+            ctx.strokeStyle = `rgba(139,92,246,${a.toFixed(3)})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.stroke();
+          }
+        }
+        ctx.fillStyle = `rgba(${p.c},0.75)`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (currentMode === 'stars') {
+      for (let i = 0; i < items.length; i++) {
+        const s = items[i];
+        s.phase += s.speed;
+        s.y += s.vy;
+        if (s.y < -4) { s.y = h + 4; s.x = Math.random() * w; }
+        const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(226,232,240,${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!shootingStar && Math.random() < 0.008) {
+        shootingStar = {
+          x: w * (0.3 + Math.random() * 0.7),
+          y: h * (0.05 + Math.random() * 0.35),
+          vx: -9 - Math.random() * 5,
+          vy: 4 + Math.random() * 3,
+          life: 1.0
+        };
+      }
+      if (shootingStar) {
+        const st = shootingStar;
+        ctx.strokeStyle = `rgba(147,197,253,${(st.life * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 3.5, st.y - st.vy * 3.5);
+        ctx.stroke();
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.032;
+        if (st.life <= 0) shootingStar = null;
+      }
+    } else if (currentMode === 'aurora') {
+      const bands = [
+        { y: h * 0.26, amp: 36, freq: 0.006, spd: 0.7, c1: 'rgba(34,211,238,0.18)', c2: 'rgba(52,211,153,0.0)' },
+        { y: h * 0.36, amp: 44, freq: 0.005, spd: -0.55, c1: 'rgba(139,92,246,0.20)', c2: 'rgba(99,102,241,0.0)' },
+        { y: h * 0.45, amp: 30, freq: 0.007, spd: 0.45, c1: 'rgba(56,189,248,0.14)', c2: 'rgba(155,114,203,0.0)' }
+      ];
+      bands.forEach((b, idx) => {
+        const grad = ctx.createLinearGradient(0, b.y - 90, 0, b.y + 130);
+        grad.addColorStop(0, b.c2);
+        grad.addColorStop(0.45, b.c1);
+        grad.addColorStop(1, b.c2);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, b.y + 130);
+        for (let x = 0; x <= w; x += 24) {
+          const yOff = Math.sin(x * b.freq + t * b.spd + idx) * b.amp + Math.cos(x * b.freq * 0.5 - t * 0.4) * 18;
+          ctx.lineTo(x, b.y + yOff);
+        }
+        ctx.lineTo(w, b.y + 130);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else if (currentMode === 'snow') {
+      for (let i = 0; i < items.length; i++) {
+        const f = items[i];
+        f.y += f.vy;
+        f.x += Math.sin(t + f.phase) * f.amp;
+        if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+        ctx.fillStyle = `rgba(241,245,249,${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (currentMode === 'embers') {
+      for (let i = 0; i < items.length; i++) {
+        const e = items[i];
+        e.y += e.vy;
+        e.x += Math.sin(t * 1.4 + e.phase) * 0.45;
+        if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+        const glow = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 + e.phase));
+        ctx.fillStyle = `rgba(${e.warm},${(e.alpha * glow).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
+  function startLoop() {
+    if (currentMode === 'none') {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+    if (!rafId) rafId = requestAnimationFrame(drawFrame);
+  }
+
+  function setAnimMode(mode, notify) {
+    currentMode = mode || 'rain';
+    localStorage.setItem(STORAGE_KEY, currentMode);
+    if (grid) {
+      grid.querySelectorAll('.bg-anim-card').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pickAnim === currentMode);
+      });
+    }
+    seedParticles();
+    startLoop();
+    if (notify && typeof showToast === 'function') {
+      const names = {
+        rain: "🌧️ Neon Yomg'ir yoqildi",
+        neural: "✨ Kiber Tarmoq yoqildi",
+        stars: "🌌 Yulduzlar yoqildi",
+        aurora: "🌈 Aurora yoqildi",
+        snow: "❄️ Tungi Qor yoqildi",
+        embers: "🔥 Uchqunlar yoqildi",
+        none: "⭕ Orqa fon animatsiyasi o'chirildi"
+      };
+      showToast(names[currentMode] || "Fon animatsiyasi yangilandi");
+    }
+  }
+
+  if (grid) {
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bg-anim-card');
+      if (!btn) return;
+      setAnimMode(btn.dataset.pickAnim, true);
+    });
+  }
+
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) startLoop();
+  });
+
+  resize();
+  setAnimMode(currentMode, false);
 })();

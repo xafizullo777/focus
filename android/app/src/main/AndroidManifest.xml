@@ -58,5 +58,18 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".NovaAccessibilityService"
+            android:exported="true"
+            android:label="FocusMate (Nova)"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice.AccessibilityService"
+                android:resource="@xml/nova_accessibility_config" />
+        </service>
     </application>
 </manifest>

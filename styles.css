@@ -783,3 +783,142 @@ button, input, select { font-family: inherit; color: inherit; }
   color: #ffffff;
   box-shadow: 0 0 14px rgba(66, 133, 244, 0.65), 0 0 24px rgba(155, 114, 203, 0.45);
 }
+
+
+/* ===== CLEAN 2-ROW DOCK HEADER & AVTO PILL (v2.0) ===== */
+.study-dock-head.study-dock-head-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.study-dock-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.study-dock-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.nova-auto-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.nova-auto-pill.active {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+}
+
+
+/* ===== v2.1: SLEEK SMALLER NOVA ORB + SILKY 60FPS GPU MOTION ===== */
+.live-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+}
+
+.companion-stage {
+  width: 102px !important;
+  touch-action: none;
+  will-change: transform, left, top;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.companion-stage.expanded-space {
+  width: 126px !important;
+}
+.companion-aura {
+  width: 88px !important;
+  height: 88px !important;
+  top: 7px !important;
+  filter: blur(14px);
+  will-change: transform, opacity;
+  animation: auraSmoothBreath 5.2s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+}
+.companion-sprite {
+  filter: none !important;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  animation: novaFluidFloat 5.2s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.companion-tag {
+  margin-top: -2px !important;
+  padding: 2px 8px !important;
+  font-size: 0.58rem !important;
+}
+
+@keyframes novaFluidFloat {
+  0%   { transform: translate3d(0, 0px, 0) scale3d(1, 1, 1) rotate(0deg); }
+  25%  { transform: translate3d(1.5px, -5px, 0) scale3d(1.018, 1.018, 1) rotate(1.5deg); }
+  50%  { transform: translate3d(0, -8px, 0) scale3d(1.03, 1.03, 1) rotate(0deg); }
+  75%  { transform: translate3d(-1.5px, -4px, 0) scale3d(1.015, 1.015, 1) rotate(-1.5deg); }
+  100% { transform: translate3d(0, 0px, 0) scale3d(1, 1, 1) rotate(0deg); }
+}
+
+@keyframes auraSmoothBreath {
+  0%, 100% { transform: translate3d(0, 0, 0) scale3d(0.95, 0.95, 1); opacity: 0.72; }
+  50%      { transform: translate3d(0, -4px, 0) scale3d(1.08, 1.08, 1); opacity: 0.96; }
+}
+
+/* Live Background Animation Picker Grid */
+.bg-anim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bg-anim-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.bg-anim-card:active {
+  transform: scale(0.96);
+}
+.bg-anim-card.active {
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.32), rgba(155, 114, 203, 0.34));
+  border-color: rgba(147, 197, 253, 0.75);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.38);
+}
+.bg-anim-card.bg-anim-off {
+  grid-column: span 2;
+  justify-content: center;
+}
+.bg-anim-ico {
+  font-size: 1.05rem;
+  line-height: 1;
+}

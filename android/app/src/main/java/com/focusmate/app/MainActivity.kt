@@ -360,6 +360,19 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
+                @JavascriptInterface
+        fun isAccessibilityEnabled(): Boolean = NovaAccessibilityService.isConnected
+
+        @JavascriptInterface
+        fun requestAccessibilityPermission() {
+            try {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            } catch (_: Exception) {
+            }
+        }
+
         @JavascriptInterface
         fun hasUsagePermission(): Boolean {
             return try {

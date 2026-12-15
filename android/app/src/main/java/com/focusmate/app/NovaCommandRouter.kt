@@ -10,8 +10,8 @@ import android.provider.Settings
 import java.net.URLEncoder
 
 /**
- * Executes spoken English & Uzbek voice commands captured by NovaWakeService.
- * Returns a short Uzbek status string to display inside the Gemini overlay pill.
+ * Executes spoken English & Uzbek voice commands captured by NovaWakeService (v2.0).
+ * Includes hands-free Telegram messaging & system gestures via NovaAccessibilityService.
  */
 object NovaCommandRouter {
 
@@ -25,6 +25,59 @@ object NovaCommandRouter {
             .replace("‘", "")
             .replace("’", "")
             .replace("`", "")
+
+        // 0. Hands-free Telegram message sending via NovaAccessibilityService
+        val tgMsg = parseTelegramMessageCommand(text)
+        if (tgMsg != null) {
+            val (contact, message) = tgMsg
+            val acc = NovaAccessibilityService.instance
+            if (acc == null) {
+                openAccessibilitySettings(context)
+                return "⚙️ Sozlamalarda FocusMate (Nova) ni yoqing"
+            }
+            return if (acc.sendTelegramMessage(contact, message)) {
+                "✉️ Telegram: $contact ga yozilmoqda..."
+            } else {
+                "Telegram ilovasi topilmadi"
+            }
+        }
+
+        // 0b. Type directly into currently focused text box ("yoz: ..." / "type ...")
+        val directType = Regex("""^(?:yoz|type|matn yoz)[:\s]+(.+)$""", RegexOption.IGNORE_CASE).find(text)
+        if (directType != null) {
+            val toType = directType.groupValues[1].trim()
+            val acc = NovaAccessibilityService.instance
+            if (acc != null && toType.isNotBlank()) {
+                return if (acc.typeIntoFocusedField(toType)) "⌨️ Yozildi: $toType" else "Matn maydoni tanlanmagan"
+            }
+        }
+
+        // 0c. System Accessibility actions (Back, Home, Screenshot, Scroll, Lock Screen)
+        NovaAccessibilityService.instance?.let { acc ->
+            when {
+                lower == "orqaga" || lower == "back" || lower == "go back" -> {
+                    acc.performBack(); return "◀️ Orqaga"
+                }
+                lower == "bosh ekran" || lower == "home" || lower == "go home" -> {
+                    acc.performHome(); return "🏠 Bosh ekran"
+                }
+                lower.contains("skrinshot") || lower.contains("screenshot") -> {
+                    acc.performScreenshot(); return "📸 Skrinshot olindi"
+                }
+                lower.contains("pastga sur") || lower.contains("scroll down") -> {
+                    acc.performScroll(true); return "⬇️ Pastga surildi"
+                }
+                lower.contains("tepaga sur") || lower.contains("scroll up") -> {
+                    acc.performScroll(false); return "⬆️ Tepaga surildi"
+                }
+                lower.contains("bildirishnoma") || lower == "notifications" -> {
+                    acc.performNotifications(); return "🔔 Bildirishnomalar"
+                }
+                lower.contains("ekranni yop") || lower == "lock screen" -> {
+                    acc.performLockScreen(); return "🔒 Ekran qulflandi"
+                }
+            }
+        }
 
         // 1. Flashlight / Torch control
         if (lower.contains("fonarik") || lower.contains("chiroq") || lower.contains("flashlight") || lower.contains("torch")) {
@@ -124,7 +177,7 @@ object NovaCommandRouter {
             }
         }
 
-        // 6. Launch any installed Android app ("enter telegram", "telegramni och", "telegramga kir", "open youtube", or app name)
+        // 6. Launch any installed Android app
         val appTarget = extractAppQuery(lower)
         if (appTarget != null) {
             val launched = launchAppByName(context, appTarget)
@@ -133,7 +186,6 @@ object NovaCommandRouter {
             }
         }
 
-        // Direct single/two-word app name check even without "open/enter" verb
         if (lower.split(" ").size <= 2) {
             val directLaunch = launchAppByName(context, lower)
             if (directLaunch != null) {
@@ -148,6 +200,49 @@ object NovaCommandRouter {
         }
         context.startActivity(intent)
         return "✨ Nova javob tayyorlamoqda..."
+    }
+
+    private fun parseTelegramMessageCommand(raw: String): Pair<String, String>? {
+        // Uzbek: "Telegramda Ali ga salom deb yoz" / "Telegramda Aliga qalaysan yubor"
+        val uzRegex = Regex(
+            """(?i)telegram(?:da|dan)?\s+(.+?)(?:\s+ga|ga)\s+(.+?)(?:\s+(?:deb\s+)?(?:yoz|yubor|jonat|jo['‘’`]?nat))?$"""
+        )
+        uzRegex.find(raw)?.let { m ->
+            val contact = m.groupValues[1].trim()
+            val msg = m.groupValues[2].trim()
+            if (contact.isNotBlank() && msg.isNotBlank()) return contact to msg
+        }
+
+        // English: "Send telegram to Ali hello" / "Send message on telegram to Ali: hello"
+        val enRegex1 = Regex(
+            """(?i)(?:send|write|message)(?:\s+(?:a\s+)?message)?(?:\s+on)?\s+telegram\s+to\s+([a-zA-Z0-9_.\s]{2,24}?)(?:\s*[:,-]\s*|\s+saying\s+|\s+that\s+|\s+)(.+)$"""
+        )
+        enRegex1.find(raw)?.let { m ->
+            val contact = m.groupValues[1].trim()
+            val msg = m.groupValues[2].trim()
+            if (contact.isNotBlank() && msg.isNotBlank()) return contact to msg
+        }
+
+        // English short: "Message Ali on telegram hello"
+        val enRegex2 = Regex(
+            """(?i)(?:message|text)\s+(.+?)\s+on\s+telegram\s+(.+)$"""
+        )
+        enRegex2.find(raw)?.let { m ->
+            val contact = m.groupValues[1].trim()
+            val msg = m.groupValues[2].trim()
+            if (contact.isNotBlank() && msg.isNotBlank()) return contact to msg
+        }
+
+        return null
+    }
+
+    private fun openAccessibilitySettings(context: Context) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+        } catch (_: Exception) {
+        }
     }
 
     private fun extractAppQuery(lower: String): String? {
@@ -173,7 +268,6 @@ object NovaCommandRouter {
         val query = rawName.lowercase().trim()
         if (query.length < 2) return null
 
-        // Common Uzbek/English aliases -> package prefixes or canonical names
         val aliasPackages = mapOf(
             "telegram" to listOf("org.telegram.messenger", "org.thunderdog.challegram", "nekox.messenger", "org.telegram.plus"),
             "telegramm" to listOf("org.telegram.messenger", "org.thunderdog.challegram"),
@@ -200,7 +294,6 @@ object NovaCommandRouter {
 
         val pm = context.packageManager
 
-        // Try direct alias packages first
         aliasPackages[query]?.forEach { pkg ->
             val intent = pm.getLaunchIntentForPackage(pkg)
             if (intent != null) {
@@ -215,7 +308,6 @@ object NovaCommandRouter {
             }
         }
 
-        // Scan all installed launchable apps
         val mainIntent = Intent(Intent.ACTION_MAIN, null).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
         }
