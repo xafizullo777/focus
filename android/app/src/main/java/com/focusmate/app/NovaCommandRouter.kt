@@ -76,6 +76,7 @@ object NovaCommandRouter {
                 lower.contains("ekranni yop") || lower == "lock screen" -> {
                     acc.performLockScreen(); return "🔒 Ekran qulflandi"
                 }
+                else -> Unit
             }
         }
 
