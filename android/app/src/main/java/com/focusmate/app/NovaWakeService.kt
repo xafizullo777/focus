@@ -34,6 +34,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
 import org.vosk.android.SpeechService
@@ -42,8 +43,9 @@ import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
 /**
- * Always-on offline "Nova" wake-word service using Vosk Grammar Mode
- * (restricted to ["nova", "hey nova", "ok nova", "hi nova", "[unk]"] for low battery use)
+ * Always-on offline "Nova" wake-word service (v1.9.1).
+ * Uses full Vosk small-en-us recognizer + Uzbek-accent phonetic wake matching
+ * ("nova", "noah", "nora", "nava", "no va", "know a", "hey over", "ok over")
  * paired with an authentic Gemini-style edge glow + rising bottom sheet overlay.
  */
 class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
@@ -91,7 +93,19 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
     private var isOverlayActive = false
     private var lastTriggerMs = 0L
 
-    private val wakeGrammar = """["nova", "hey nova", "ok nova", "hi nova", "[unk]"]"""
+    // Phonetic variants that Vosk small-en-us hears when Uzbek/English speakers say "Nova" / "Hey Nova"
+    private val wakePatterns = listOf(
+        "nova",
+        "noah",
+        "nora",
+        "nava",
+        "no va",
+        "know a",
+        "know the",
+        "hey over",
+        "ok over",
+        "hi over"
+    )
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -100,7 +114,7 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         isRunning = true
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         createNotificationChannel()
-        val notif = buildNotification("✨ Nova tayyor — 'Nova' deb chaqiring")
+        val notif = buildNotification("⏳ Nova modeli tayyorlanmoqda...")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         } else {
@@ -137,7 +151,7 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         ioExecutor.execute {
             try {
                 val targetDir = File(filesDir, "vosk-model")
-                val marker = File(targetDir, ".ready_v19")
+                val marker = File(targetDir, ".ready_v191")
                 if (!marker.exists()) {
                     targetDir.deleteRecursively()
                     copyAssetFolder("vosk-model", targetDir)
@@ -146,12 +160,14 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
                 val loadedModel = Model(targetDir.absolutePath)
                 voskModel = loadedModel
                 isModelReady = true
-                if (!isOverlayActive) {
-                    startVoskListening()
+                mainHandler.post {
+                    if (isRunning && !isOverlayActive) {
+                        startVoskListening()
+                    }
                 }
             } catch (e: Exception) {
                 isModelReady = false
-                updateNotification("Nova offline modeli yuklanmadi")
+                updateNotification("Model xatosi: ${e.message?.take(48) ?: "noma'lum"}")
             }
         }
     }
@@ -177,11 +193,14 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         val model = voskModel ?: return
         stopVoskListening()
         try {
-            val recognizer = Recognizer(model, 16000.0f, wakeGrammar)
+            // Unrestricted small-en-us recognizer (no [unk] drops!)
+            val recognizer = Recognizer(model, 16000.0f)
             val svc = SpeechService(recognizer, 16000.0f)
             speechService = svc
             svc.startListening(this)
-        } catch (_: Exception) {
+            updateNotification("🎙️ Nova tinglamoqda — 'Nova' deng (yoki bosing)")
+        } catch (e: Exception) {
+            updateNotification("Mikrofon xatosi: ${e.message?.take(48) ?: "band"}")
         }
     }
 
@@ -208,7 +227,7 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
     }
 
     override fun onError(exception: Exception?) {
-        // Restart quietly if not currently showing command overlay
+        updateNotification("Qayta ulanmoqda: ${exception?.message?.take(36) ?: ""}")
         if (isRunning && !isOverlayActive) {
             mainHandler.postDelayed({ if (isRunning && !isOverlayActive) startVoskListening() }, 1500L)
         }
@@ -220,10 +239,23 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         }
     }
 
+    private fun extractVoskText(jsonStr: String?): String {
+        if (jsonStr.isNullOrBlank()) return ""
+        return try {
+            val obj = JSONObject(jsonStr)
+            (obj.optString("partial", "").ifBlank { obj.optString("text", "") }).lowercase().trim()
+        } catch (_: Exception) {
+            jsonStr.lowercase()
+        }
+    }
+
     private fun checkWakeWord(jsonStr: String?) {
         if (jsonStr.isNullOrBlank() || isOverlayActive) return
-        val lower = jsonStr.lowercase()
-        if (!lower.contains("nova")) return
+        val heard = extractVoskText(jsonStr)
+        if (heard.isBlank()) return
+
+        val matched = wakePatterns.any { p -> heard.contains(p) }
+        if (!matched) return
 
         val now = System.currentTimeMillis()
         if (now - lastTriggerMs < 2500L) return
@@ -236,6 +268,7 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
     private fun activateGeminiOverlay() {
         if (isOverlayActive) return
         if (!Settings.canDrawOverlays(this)) {
+            updateNotification("⚠️ 'Ustidan chiqish' ruxsatini yoqing!")
             return
         }
         isOverlayActive = true
@@ -333,7 +366,6 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
             elevation = 20f * dp
         }
 
-        // Header row: Animated 4-point Gemini Sparkle + "Nova" title + Close X
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -380,7 +412,6 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         header.addView(titleCol)
         header.addView(closeBtn)
 
-        // Live recognized speech transcript
         val transcriptTv = TextView(this).apply {
             text = "\"Enter Telegram\" yoki \"25 minut taymer\"..."
             setTextColor(Color.parseColor("#E2E8F0"))
@@ -395,7 +426,6 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         card.addView(transcriptTv)
         outerWrap.addView(card)
 
-        // Slide-up entrance animation (just like Gemini)
         card.translationY = 140f * dp
         card.alpha = 0f
         card.animate()
@@ -433,7 +463,6 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
         val sr = SpeechRecognizer.createSpeechRecognizer(this)
         commandRecognizer = sr
 
-        // Safety auto-dismiss if user stays silent for 8 seconds
         val timeoutRunnable = Runnable {
             if (isOverlayActive) dismissAndResumeWakeWord()
         }
@@ -557,11 +586,21 @@ class NovaWakeService : Service(), org.vosk.android.RecognitionListener {
     }
 
     private fun buildNotification(text: String): Notification {
-        val openIntent = Intent(this, MainActivity::class.java)
-        val pi = PendingIntent.getActivity(
-            this, 0, openIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        // Tapping the notification triggers the Gemini-style Nova overlay immediately!
+        val triggerIntent = Intent(this, NovaWakeService::class.java).apply {
+            action = ACTION_TRIGGER_NOW
+        }
+        val pi = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntent.getForegroundService(
+                this, 1, triggerIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        } else {
+            PendingIntent.getService(
+                this, 1, triggerIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("✨ Nova (Ovozli chaqiruv)")
             .setContentText(text)
